@@ -340,6 +340,37 @@ The repository includes a multi-stage [Dockerfile](Dockerfile), [Compose file](d
 
 For public deployment, configure a PostgreSQL URI and private provider keys, exact MCP allowed hosts/origins, and the platform's port. Do not force a SQLite path when using PostgreSQL. Use a single worker for the current per-process agent locks and rate limiter. Check health, auth, all eight tools, invalid/replayed confirmation handling, and streaming from outside the local network before judging. Treat the hosted URL as an endpoint to verify, not an uptime guarantee.
 
+## Feature Status
+
+| Requirement | Status | Notes |
+|---|---|---|
+| **M1** Auth & profile | ✅ Done | Signup/login (`scrypt`), revocable bearer tokens, city/address/diet/allergens/budget, per-user isolation |
+| **M2** Commerce API | ✅ Done | 120 restaurants, 3,000 dishes, filters, Haversine ETA, closed-venue blocking, 5-stage order simulator |
+| **M3** MCP Server | ✅ Done | Official Python MCP SDK, Streamable HTTP at `/mcp`, 8 typed tools, confirmation ID required |
+| **M4** Genie Agent | ✅ Done | LangGraph `StateGraph`, multi-turn edits, swaps, clarifications, numbered choices, explicit consent |
+| **M5** Guardrails in code | ✅ Done | Diet/allergen/budget/ETA/`>₹2,000` checks, unknown allergens fail closed, prompt-injection stripping, locks |
+| **M6** Evals | ✅ Done | Reproducible 40-intent script + failure analysis + separate 6-case recovery eval |
+| **G1** Streaming & trace | ✅ Done | SSE `tool_start`/`tool_end` events and readable trace badges |
+| **G2** Preference memory | ✅ Done | Repeat delivered orders via `"my usual"` (re-checked against live profile & menu) |
+| **G3** Live order tracking | ✅ Done | Order status updates streamed over SSE (`/api/orders/{id}/events`) |
+| **Bonus** Voice, Hinglish, Group, Weather | ✅ Done | Web Speech API (`en-IN`/`hi-IN` live interim transcripts), Hinglish/Hindi, 24h group invites, IST/Open-Meteo ideas |
+
+## Test Logins & Evaluator Access
+
+- **Web App:** Open https://twiggy-genie-ekzy.onrender.com and click **Get started** to create a fresh account with any email/password (`min 8 chars`), city, diet, allergens, and budget. *(No shared hardcoded demo password is committed for security.)*
+- **Automated Tests / MCP Clients:** Use `POST https://twiggy-genie-ekzy.onrender.com/api/eval/token` (see [Connect an MCP client](#connect-an-mcp-client)) to generate a fresh per-user bearer token instantly.
+
+## AI Usage Log
+
+| Stage | AI Tool / Model | How it was used | Verification / Review |
+|---|---|---|---|
+| **Code & UI development** | Coding assistant (Antigravity) | Scaffolded React + TS UI, migrated persistence to Supabase PostgreSQL, refactored agent to LangGraph `StateGraph`, added multi-key failover, voice/scroll fixes, and polished docs | Reviewed every diff, kept original `data/` unmodified, tested locally & live on Render |
+| **Visual assets** | AI image generation | Created original hero cloche illustration and 4 dish preview images in `frontend/src/assets/images/` | Verified locally & bundled cleanly via Vite (zero external stock URLs) |
+| **Runtime ordering agent** | Groq (`qwen/qwen3.8-27b`) & Gemini (`gemini-3.5-flash-lite`) | Extracts structured `Intent` via function calling for natural-language/Hinglish requests | Never trusted with confirmation IDs, prices, or raw restaurant descriptions; backend enforces all safety rules |
+| **Testing & evaluation** | Automated Python suites + Chrome QA | Ran component, integration, Supabase race, adversarial security, 40-intent offline/live evals, and live Render MCP verification | All reported numbers come from actual executed runs (`evals/*.json`) |
+
+---
+
 ## Project map
 
 | Path | Responsibility |
