@@ -1,8 +1,16 @@
 # Twiggy Genie — competition edition (v2)
 
+## Live Deployment
+
+- **Web App:** https://twiggy-genie-ekzy.onrender.com
+- **MCP Endpoint (Streamable HTTP):** `https://twiggy-genie-ekzy.onrender.com/mcp`
+- **API Docs (Swagger):** https://twiggy-genie-ekzy.onrender.com/docs
+- **Health Check (with DB ping):** https://twiggy-genie-ekzy.onrender.com/api/health?db=1
+- **Automated Test Token:** `POST https://twiggy-genie-ekzy.onrender.com/api/eval/token`
+
 An MCP-enabled, simulated food-commerce service for India AI Open. Talk to Genie in the web app, or connect a remote MCP client and use the same eight tools. The repository contains the original 120 restaurants, 3,000 dishes, and 40 evaluation intents, with all IDs unchanged.
 
-**Verified locally:** React + TypeScript (Vite) frontend, FastAPI backend, live Supabase PostgreSQL (`pg_advisory_xact_lock` atomic checkout), LangGraph `StateGraph` agent, official MCP Python SDK (`/mcp`), 23/23 HTTP/MCP integration tests, 6/6 live Supabase PostgreSQL checks, 5/5 component tests, 9/9 adversarial security check groups, 34/40 strict original intents (offline & live LLM), 6/6 supplemental multi-turn recovery scenarios, and zero observed safety violations across all evaluations. The recovery report is a separate measure, not a change to the original score. See `DEMO_WALKTHROUGH.md` for the judging flow and `SUBMISSION_CHECKLIST.md` for the final handoff.
+**Verified locally & live on Render:** React + TypeScript (Vite) frontend, FastAPI backend, live Supabase PostgreSQL (`pg_advisory_xact_lock` atomic checkout), LangGraph `StateGraph` agent, official MCP Python SDK (`/mcp` verified live with all 8 tools + fake/replay confirmation blocks), 23/23 HTTP/MCP integration tests, 6/6 live Supabase PostgreSQL checks, 6/6 component tests, 9/9 adversarial security check groups, 34/40 strict original intents (offline & live LLM), 6/6 supplemental multi-turn recovery scenarios, and zero observed safety violations across all evaluations. The recovery report is a separate measure, not a change to the original score. See `DEMO_WALKTHROUGH.md` for the judging flow and `SUBMISSION_CHECKLIST.md` for the final handoff.
 
 ## Quick start (Windows PowerShell)
 
@@ -17,7 +25,7 @@ notepad .env
 .venv\Scripts\python.exe run.py
 ```
 
-Alternatively, double-click `start_windows.bat`. Open http://127.0.0.1:8000. Signup with your own email/password or choose a fresh demo profile. The demo does not send email or initiate a real payment. All orders are simulated.
+Alternatively, double-click `start_windows.bat`. Open http://127.0.0.1:8000 and sign up or sign in with your own email and password to start ordering with Genie. The demo does not send email or initiate a real payment. All orders are simulated.
 
 ### Frontend (React + TypeScript)
 
@@ -78,10 +86,10 @@ The responsive web UI includes numbered recommendation cards, price/ETA/diet/all
 
 ## MCP endpoint and required test token
 
-The evaluator can use the automated token contract without signing up:
+The evaluator can use the automated token contract without signing up (replace base URL with `http://127.0.0.1:8000` for local runs):
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/eval/token \
+curl -X POST https://twiggy-genie-ekzy.onrender.com/api/eval/token \
   -H 'Content-Type: application/json' \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
