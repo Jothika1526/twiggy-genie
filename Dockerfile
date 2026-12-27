@@ -7,7 +7,7 @@ RUN npm run build
 
 FROM python:3.12-slim
 WORKDIR /app
-ENV PYTHONUNBUFFERED=1 HOST=0.0.0.0 PORT=8000 TWIGGY_DB=/data/twiggy.sqlite3
+ENV PYTHONUNBUFFERED=1 HOST=0.0.0.0 PORT=8000
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home twiggy && mkdir -p /data && chown twiggy:twiggy /data
 COPY twiggy ./twiggy
