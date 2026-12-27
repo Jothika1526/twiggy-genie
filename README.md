@@ -21,9 +21,11 @@ Order through Genie's conversational web app or connect an external AI assistant
 [![MCP](https://img.shields.io/badge/MCP-Streamable_HTTP-111827)](https://modelcontextprotocol.io/)
 [![CI](https://github.com/Jothika1526/twiggy-genie/actions/workflows/ci.yml/badge.svg)](https://github.com/Jothika1526/twiggy-genie/actions)
 
-| Cities | Restaurants | Dishes | MCP tools | Strict eval success |
-| :---: | :---: | :---: | :---: | :---: |
-| **6** | **120** | **3,000** | **8** | **85%** |
+| Cities | Restaurants | Dishes | MCP tools | Feasible intents | Violations |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **6** | **120** | **3,000** | **8** | **34 / 34** | **0** |
+
+<sub>*Strict exact-match benchmark: **34 / 40 (85%)** — the remaining **6** requests are absent from the source dataset and are handled safely without hallucinating (**6 / 6** recovery).*</sub>
 
 [Quick demo](#try-these-requests) · [How it works](#how-it-works) · [MCP setup](#connect-an-mcp-client) · [Safety](#safety-by-design) · [Evaluation](#evaluation-and-verification) · [Local setup](#run-locally)
 
