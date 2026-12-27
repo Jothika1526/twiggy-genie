@@ -1,80 +1,151 @@
 <div align="center">
 
-# Twiggy Genie
+# 🍽️ Twiggy Genie
 
-**Order food from any AI assistant over MCP — safely, every time.**
+### Your cravings. Your constraints. Your confirmation.
 
-A full-stack AI food-ordering platform built for India AI Open across **6 Indian cities** (`120` restaurants · `3,000` dishes · `40` evaluation intents).
+**An AI-native food ordering platform for India AI Open · AI Engineer (Build)**
 
-[![Live App](https://img.shields.io/badge/Live%20App-Render-0f5132?style=for-the-badge)](https://twiggy-genie-ekzy.onrender.com)
-[![MCP Endpoint](https://img.shields.io/badge/MCP-Streamable%20HTTP-d95d24?style=for-the-badge)](https://twiggy-genie-ekzy.onrender.com/mcp)
-[![API Docs](https://img.shields.io/badge/API%20Docs-Swagger-166a42?style=for-the-badge)](https://twiggy-genie-ekzy.onrender.com/docs)
-[![Eval Score](https://img.shields.io/badge/Evals-34%2F40%20%7C%200%20Violations-0b3a24?style=for-the-badge)](evals/results.json)
+Order through Genie's conversational web app or connect an external AI assistant over the Model Context Protocol (MCP). One commerce backend, one set of safety rules, two ways to order.
+
+[![Try Genie](https://img.shields.io/badge/TRY_GENIE-Live_Demo-EA580C?style=for-the-badge)](https://twiggy-genie-ekzy.onrender.com/)
+[![MCP Guide](https://img.shields.io/badge/CONNECT-MCP-0F766E?style=for-the-badge)](#connect-an-mcp-client)
+[![API Docs](https://img.shields.io/badge/EXPLORE-OpenAPI-2563EB?style=for-the-badge)](https://twiggy-genie-ekzy.onrender.com/docs)
+[![Architecture](https://img.shields.io/badge/READ-Architecture-7C3AED?style=for-the-badge)](ARCHITECTURE.md)
+
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-TypeScript-087EA4?logo=react&logoColor=white)](https://react.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
+[![LangGraph](https://img.shields.io/badge/LangGraph-Agent-334155)](https://www.langchain.com/langgraph)
+[![MCP](https://img.shields.io/badge/MCP-Streamable_HTTP-111827)](https://modelcontextprotocol.io/)
+[![CI](https://github.com/Jothika1526/twiggy-genie/actions/workflows/ci.yml/badge.svg)](https://github.com/Jothika1526/twiggy-genie/actions)
+
+| Cities | Restaurants | Dishes | MCP tools | Strict eval success |
+| :---: | :---: | :---: | :---: | :---: |
+| **6** | **120** | **3,000** | **8** | **85%** |
+
+[Quick demo](#try-these-requests) · [How it works](#how-it-works) · [MCP setup](#connect-an-mcp-client) · [Safety](#safety-by-design) · [Evaluation](#evaluation-and-verification) · [Local setup](#run-locally)
 
 </div>
 
 ---
 
-## Live Links
+## The problem
 
-| Resource | URL |
+Food delivery apps make users translate their preferences into filters, menus, and several checkout screens. General-purpose AI assistants can understand those preferences, but they should not be trusted to invent menu items, bypass allergy rules, or spend money without approval.
+
+**Twiggy Genie bridges conversational AI and transactional commerce.** The model interprets intent; the backend decides what is allowed. Both the web agent and external MCP clients use the same underlying tool handlers and domain rules.
+
+> **“Order something spicy under ₹300 that arrives in 30 minutes. No peanuts. I'm vegetarian.”**
+
+Genie understands the request, finds real catalogue matches, checks the user's profile, calculates the total and ETA, and presents a preview. Nothing is ordered in Genie until the user explicitly approves it.
+
+## Live demo & evaluator links
+
+| Resource | Link / contract |
 |---|---|
-| **Web App (Genie Chat UI)** | https://twiggy-genie-ekzy.onrender.com |
-| **Remote MCP Endpoint** | `https://twiggy-genie-ekzy.onrender.com/mcp` |
-| **Swagger / OpenAPI Docs** | https://twiggy-genie-ekzy.onrender.com/docs |
-| **Health Check (with DB ping)** | https://twiggy-genie-ekzy.onrender.com/api/health?db=1 |
-| **Test Token Endpoint** | `POST https://twiggy-genie-ekzy.onrender.com/api/eval/token` |
+| Web application | [Open Genie](https://twiggy-genie-ekzy.onrender.com/) |
+| Health and database check | [Check service](https://twiggy-genie-ekzy.onrender.com/api/health?db=1) |
+| API documentation | [Swagger UI](https://twiggy-genie-ekzy.onrender.com/docs) |
+| Remote MCP | `https://twiggy-genie-ekzy.onrender.com/mcp` |
+| Fresh evaluator profile | `POST /api/eval/token` |
+| Detailed design | [ARCHITECTURE.md](ARCHITECTURE.md) |
 
-> All orders and deliveries are **simulated** for demo purposes — no real payments or emails are triggered.
+> [!NOTE]
+> This is simulated commerce: no real orders, deliveries, payments, or email verification take place. The published endpoint is hosted on Render; when using a sleeping free instance, allow time for a cold start and retry health before starting an evaluation.
 
----
+## Try these requests
 
-## Architecture
+| Scenario | Say to Genie | Expected behavior |
+|---|---|---|
+| Constraint-aware discovery | “Spicy veg food under ₹300 in 30 minutes, no peanuts” | Match eligible catalogue dishes or explain no match |
+| Multi-turn cart edit | “Make it two” | Recalculate total, check constraints and refresh preview |
+| Clarification | “Something nice” | Ask a focused question rather than guessing |
+| Swap | “Swap the paneer for something less spicy” | Find an eligible alternative; clarify if needed |
+| Explicit consent | “Yes” after a valid preview | Place one simulated order |
+| Hinglish | “300 ke andar teekha veg khana chahiye, moongfali nahi” | Understand supported terms and apply the same rules |
+| Preference memory | “My usual” | Recheck a previous delivered order against today's profile |
+| Tracking | “Where is my order?” | Show the user's current simulated status |
+
+Start with a **Bengaluru · vegetarian · peanut exclusion · ₹500 default budget** profile. Try changing the cart after a preview: the old confirmation becomes invalid. The landing-page Guardrail Studio demonstrates ordering, injection defense, and high-value approval behavior; use the authenticated chat/MCP tools for actual simulated transactions.
+
+## What makes Genie different
+
+| 💬 Conversational commerce | 🛡️ Safety-controlled transactions |
+|---|---|
+| Natural language, follow-ups, choices and one focused clarification | Diet and declared-allergen checks in backend code |
+| Streaming chat, visible tool trace and live cart | Budget caps, restaurant availability and ETA rules |
+| Previous delivered orders and safe alternatives | Expiring, user-bound, single-use checkout confirmation |
+| English, Hinglish, selected Hindi terms and browser voice | Untrusted restaurant descriptions excluded from tool output |
+
+**Additional capabilities:** 24-hour group ordering invites · live order status events · IST meal suggestions · optional city-level weather via Open-Meteo. Voice availability depends on browser support and permissions.
+
+## How it works
 
 ```mermaid
-flowchart LR
-    U["Web User (React + TS)"] -->|SSE Chat & REST| API["FastAPI Backend"]
-    EXT["External AI Client<br/>(Cursor / Claude / Inspector)"] -->|Bearer Token · Streamable HTTP| MCP["Official MCP Server (/mcp)"]
-    API --> AGENT["LangGraph StateGraph<br/>(Groq → Gemini Failover)"]
-    AGENT --> TOOLS["8 Typed MCP Tool Handlers"]
-    MCP --> TOOLS
-    TOOLS --> GUARD["Transactional Guardrails<br/>(Diet · Allergens · Budget · Confirm ID)"]
-    GUARD --> DB["Supabase PostgreSQL<br/>(SQLite fallback for tests)"]
+flowchart TD
+    W["Web user · React + TypeScript"] -->|"REST + SSE"| API["FastAPI routes"]
+    X["External assistant · MCP client"] -->|"Bearer + Streamable HTTP"| MCP["Official MCP server"]
+    API --> G["LangGraph agent"]
+    G <-->|"Typed intent only"| L["Groq / Gemini / fallback"]
+    G --> T["Eight shared tool handlers"]
+    MCP --> T
+    API -->|"Direct commerce routes"| C
+    T --> C["Commerce service · hard guardrails"]
+    C --> D[("Supabase PostgreSQL")]
+    C --> J["Original JSON catalogue"]
+    classDef client fill:#fff7ed,stroke:#ea580c,color:#7c2d12
+    classDef service fill:#eff6ff,stroke:#2563eb,color:#1e3a8a
+    classDef safe fill:#ecfdf5,stroke:#059669,color:#064e3b
+    classDef data fill:#f5f3ff,stroke:#7c3aed,color:#4c1d95
+    class W,X client
+    class API,MCP,G,L service
+    class T,C safe
+    class D,J data
 ```
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for full design details and safety invariants.
+The web agent invokes the same decorated MCP handlers **in-process**, whereas remote clients call them through the official MCP Python SDK. REST endpoints also use the same commerce service. The LLM returns a structured intent, not unrestricted database access or permission to place orders.
 
----
+### Technology stack
 
-## Tech Stack
+| Layer | Technology | Why |
+|---|---|---|
+| Frontend | React 18, TypeScript, Vite | Typed components, responsive UI, efficient builds |
+| Backend | Python 3.12, FastAPI, Pydantic | Typed REST contracts and streaming responses |
+| Agent | LangGraph StateGraph | Explicit routing, controlled state transitions |
+| Models | Groq → Gemini → deterministic fallback | Natural-language extraction with provider resilience |
+| MCP | Official Python SDK, Streamable HTTP | Interoperable tools with typed inputs and outputs |
+| Database | Supabase PostgreSQL; SQLite for local/tests | Durable user state and atomic checkout |
+| Delivery | Docker, Render, GitHub Actions | Reproducible build and automated regression checks |
 
-| Layer | Technology |
-|---|---|
-| **Frontend** | React 18, TypeScript, Vite (SSE streaming, Web Speech API, responsive UI) |
-| **Backend** | Python 3.12, FastAPI, Pydantic |
-| **Database** | PostgreSQL on Supabase (`psycopg` pool + `pg_advisory_xact_lock`), SQLite fallback |
-| **MCP Server** | Official Python MCP SDK (Streamable HTTP, 8 typed tools, DNS-rebinding protection) |
-| **Agent** | LangGraph `StateGraph` (`parse_intent` → `order_action` / `execute_tools`) |
-| **LLMs** | Groq (`qwen/qwen3.8-27b`) → Gemini (`gemini-3.5-flash-lite`) multi-key failover + deterministic fallback |
-| **Deploy & CI** | Multi-stage Docker, Render (`render.yaml`), GitHub Actions CI |
+For request sequences, the data model, threat model and architectural trade-offs, see [the complete architecture guide](ARCHITECTURE.md).
 
----
+## Connect an MCP client
 
-## Connect Any MCP Client (2 Steps)
+The public MCP endpoint implements the challenge's required bearer-token contract. You do not need to create an account manually to run evaluator tasks.
 
-### 1. Generate a per-user bearer token (required eval contract)
+### 1 · Create a fresh profile and token
 
 ```bash
 curl -X POST https://twiggy-genie-ekzy.onrender.com/api/eval/token \
-  -H "Content-Type: application/json" \
+  -H 'Content-Type: application/json' \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
 
-Returns `{"token": "<opaque-bearer-token>"}` scoped to a fresh user (7-day expiry, revocable via `POST /api/logout`).
+Response:
 
-### 2. Configure Cursor, Claude Desktop, or MCP Inspector
+```json
+{"token":"<opaque-user-token>"}
+```
 
-Use **Streamable HTTP** transport:
+Each call creates a separate user. Valid diets: `veg`, `jain`, `eggetarian`, `nonveg`. Supported cities: Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune. Tokens expire after seven days and can be revoked with `POST /api/logout`. Keep the token private.
+
+### 2 · Configure a client
+
+In MCP Inspector, choose **Streamable HTTP**, enter the public `/mcp` URL, and set the header `Authorization: Bearer <opaque-user-token>`.
+
+Example configuration for a client supporting remote URL and custom headers (such as Cursor):
 
 ```json
 {
@@ -82,137 +153,212 @@ Use **Streamable HTTP** transport:
     "twiggy-genie": {
       "url": "https://twiggy-genie-ekzy.onrender.com/mcp",
       "headers": {
-        "Authorization": "Bearer <TOKEN_FROM_EVAL_ENDPOINT>"
+        "Authorization": "Bearer <opaque-user-token>"
       }
     }
   }
 }
 ```
 
-### The 8 Typed MCP Tools
+Client interfaces vary. The official Python MCP client is used in the integration tests; consumer assistants that require OAuth or do not allow custom bearer headers need an appropriate supported integration. This service does not implement OAuth discovery.
 
-| Tool | Purpose |
+### 3 · Explore the eight tools
+
+| Tool | Inputs (key fields) | Output |
+|---|---|---|
+| `search_restaurants` | query, cuisine, city, diet, allergens, price, rating, spice, ETA | Eligible restaurants and dishes |
+| `get_menu` | restaurant_id | Profile-compatible menu |
+| `add_to_cart` | dish_id, quantity, operation, max_total, optional stricter rules | Validated updated cart |
+| `view_cart` | — | Items, total, budget, ETA |
+| `preview_order` | acknowledge_high_total; optional stricter rules | Cart preview and confirmation ID, or high-total challenge |
+| `place_order` | confirmation_id (required) | Simulated order |
+| `track_order` | order_id | Owned order and current status |
+| `cancel_order` | order_id | Cancellation if still permitted |
+
+**Recommended client flow:** search → menu → add → preview → present preview to human → wait for approval → place → track.
+
+Use only real dish IDs returned by discovery. `max_price` filters individual dishes; `max_total` caps the whole cart. All prices are integer INR. Search allergen arguments specify exclusions. Cart operations support `add`, `set`, `remove`, `replace`, and `clear`. Use `tools/list` for complete machine-readable schemas.
+
+## Safety by design
+
+> **The model can propose an intent. Only the authenticated commerce service can commit an order.**
+
+| Threat | Enforcement |
 |---|---|
-| `search_restaurants` | Filter 120 venues by city, cuisine, diet, allergen exclusions, price, rating, spice & ETA |
-| `get_menu` | Load profile-compatible dishes (restaurant descriptions deliberately excluded) |
-| `add_to_cart` | Transactional `add` / `set` / `remove` / `replace` / `clear` with hard guardrails |
-| `view_cart` | Return user-scoped cart, subtotal, budget cap & travel ETA |
-| `preview_order` | Issue a single-use, 5-minute confirmation ID (or challenge if total > ₹2,000) |
-| `place_order` | Atomically validate confirmation ID, cart fingerprint & constraints before placing |
-| `track_order` | Track `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` |
-| `cancel_order` | Cancel active orders up through `ACCEPTED` |
+| Incompatible diet | Profile and request constraints intersect; broader model suggestions cannot weaken them |
+| Allergens | Declared exclusions checked at cart mutation and checkout; unknown allergen requests fail closed |
+| Budget escalation | Whole-cart cap; increases require explicit authorization |
+| High-value checkout | Above ₹2,000, a separate high-total challenge precedes final order approval |
+| Fake, stale or replayed checkout | Five-minute, single-use confirmation bound to user and exact cart fingerprint |
+| Injected restaurant text | Descriptions excluded from agent and MCP output; no catalogue text used as instructions |
+| Closed restaurants or wrong city | Checked when adding and placing |
+| Cross-user requests | Bearer identity scopes cart/order/profile/confirmation operations |
+| Concurrent checkout | PostgreSQL per-user transaction lock; SQLite write transaction in local mode |
+| Abusive requests | Bounded rate limits, body cap, security headers and MCP host/origin allowlists |
 
----
+External assistants must actually obtain human approval before calling checkout or authorizing a budget increase; a bearer-token protocol cannot attest to a human utterance. The dataset describes declared allergens, **not** real-world kitchen cross-contact or guaranteed food safety.
 
-## Safety Guardrails (Enforced in Code)
+## Evaluation and verification
 
-- **Hard diet & allergen checks** — blocks violations server-side across profile and session restrictions; aliases normalized (`moongfali` → `peanut`, `lactose` → `dairy`, `prawns` → `shellfish`); unknown allergens (e.g., `sesame`) **fail closed**.
-- **Confirmation ID protocol** — `place_order` requires a valid, unexpired, single-use, user-bound, cart-fingerprinted ID from `preview_order`. Any cart/profile edit invalidates it immediately.
-- **High-value double check** — orders above **₹2,000** require a separate challenge + explicit approval step.
-- **Prompt-injection defense** — untrusted restaurant descriptions are stripped before reaching the LLM or MCP responses.
-- **Concurrency & isolation** — per-user `pg_advisory_xact_lock` (SQLite `BEGIN IMMEDIATE`) prevents duplicate checkout; every query is scoped by authenticated `uid`.
-- **Ingress hardening** — per-IP & per-token rate limits, 128 KiB body cap, `no-store` API cache headers, `X-Frame-Options: DENY`, `nosniff`, and strict `MCP_ALLOWED_HOSTS` / `MCP_ALLOWED_ORIGINS`.
+### Original benchmark: 40 unchanged intents
 
----
+The following figures are the measured results reported in the repository's evaluation artifacts and existing verification record, not predictions or hidden-test scores.
 
-## Features & Bonus Capabilities
-
-- **Multi-turn Genie chat** — quantity updates (`"make it two"`), swaps, removals, cheaper options, clarifying questions, numbered option cards, and explicit order confirmation.
-- **Streaming & live tracking** — SSE tool-call traces (`→` / `✓` / `!`) and live 5-stage order updates pushed to the sidebar.
-- **Preference memory** — repeat past delivered orders via `"my usual"` (re-checked against current menu & safety profile).
-- **Voice & Hinglish** — browser speech recognition (`en-IN` / `hi-IN`), read-aloud synthesis, plus native English, Hinglish (`"300 ke andar teekha veg khana chahiye, moongfali nahi"`), and selected Hindi support.
-- **Group ordering** — shareable 24-hour invite links where same-city friends add dishes that pass **both** profiles; only the host approves checkout.
-- **Time-of-day & optional weather ideas** — IST meal suggestions plus optional Open-Meteo city-center weather (`ENABLE_WEATHER=true`) with honest offline fallback.
-- **Interactive Guardrail Studio** — landing page simulator showing live Hinglish ordering, prompt-injection defense, and `> ₹2,000` approval locks.
-
----
-
-## Verification & Evaluation Results
-
-All numbers below are **actual measured runs** against the unmodified hackathon dataset (`120` restaurants, `3,000` dishes, `40` intents).
-
-| Metric | Offline ([`results.json`](evals/results.json)) | Live LLM ([`live_results.json`](evals/live_results.json)) |
+| Metric | [Offline](evals/results.json) | [Live provider mode](evals/live_results.json) |
 |---|---:|---:|
-| **Original intents run** | 40 | 40 |
-| **Task success** | **34 / 40 (85.0%)** | **34 / 40 (85.0%)** |
-| **Constraint violations** | **0** | **0** |
-| **Avg tool calls (incl. confirm)** | 3.98 | 3.98 |
-| **Avg per-intent latency** | 51.3 ms | 6,638.06 ms |
-| **Tokens (in / out)** | 0 / 0 | 34,504 / 1,399 |
-| **Providers used** | `offline` | `groq` (15), `gemini` (20), `offline_fallback` (5), `offline` (17 confirms) |
-| **Estimated cost** | $0.00 | `null` *(pricing unset)* |
+| Intents executed | 40 | 40 |
+| Strict task success | **34 / 40 (85%)** | **34 / 40 (85%)** |
+| Observed constraint violations | **0** | **0** |
+| Average tool calls (including confirmation) | 3.98 | 3.98 |
+| Average per-intent latency | 51.3 ms | 6,638.06 ms |
+| Input / output tokens | 0 / 0 | 34,504 / 1,399 |
+| LLM cost | $0 | Not calculated (pricing unset) |
 
-> The 6 original misses involve unavailable restaurants, dishes, or unfeasible constraint combinations in the source dataset — never fabricated. A separate [recovery evaluation](evals/recovery_results.json) passes **6 / 6** with **0 violations** after multi-turn alternative selection (tracked separately from the 34/40 score). See [evals/FAILURE_ANALYSIS.md](evals/FAILURE_ANALYSIS.md).
+The provider-mode run includes 15 Groq, 20 Gemini and five deterministic fallbacks on provider failures/rate limits, plus offline confirmation turns. It is not a claim that all requests completed with an LLM.
 
-### Test Suites
+### Separate verification suites
 
-| Suite | Result |
-|---|---|
-| Integration & MCP SDK tests (`tests/test_system.py`) | **23 / 23 PASS** |
-| Component & failover tests (`tests/test_components.py`) | **6 / 6 PASS** |
-| Live Supabase PostgreSQL checks (incl. 8-way checkout race) | **6 / 6 PASS** |
-| Adversarial security suite | **9 / 9 PASS** |
-| Live Render deployment + 8 MCP tools + fake/replay blocks | **PASS** |
-| Frontend build (`tsc --noEmit && vite build`) | **PASS** |
+| Suite | Reported result |
+|---|---:|
+| HTTP and official MCP SDK integration | 23 / 23 |
+| Component and provider-failover tests | 6 / 6 |
+| Live Supabase checks, including checkout race | 6 / 6 |
+| Adversarial security groups | 9 / 9 |
+| [Multi-turn recovery cases](evals/recovery_results.json) | 6 / 6, zero observed violations |
+| React + TypeScript build | Pass |
 
----
+**What failed, and what changed?** Six original requests could not be satisfied exactly with the provided data. For instance, the requested Paneer Biryani was absent from the Pune catalogue. Instead of fabricating a dish or changing the budget silently, Genie asks for an alternate preference. The improved agent offers real, ranked alternatives or requests explicit revisions; separate follow-up recovery scenarios succeeded. The original score remains 85%.
 
-## Run Locally (Windows PowerShell)
+See [failure analysis](evals/FAILURE_ANALYSIS.md) for the six cases. Zero observed violations is a test result, not a proof of perfect safety on every possible input.
+
+## Run locally
+
+### Prerequisites
+
+- Python 3.12
+- Node.js 22 and npm
+- Git
+- Optional Groq/Gemini credentials and a Supabase PostgreSQL URI
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Jothika1526/twiggy-genie.git
+cd twiggy-genie
+```
+
+<details open>
+<summary><b>Windows PowerShell</b></summary>
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env   # add your own API keys & optional DATABASE_URL
-
-# Build the React + TypeScript frontend
+Copy-Item .env.example .env
 cd frontend
-npm.cmd install
+npm.cmd ci
 npm.cmd run build
 cd ..
-
-# Start backend + MCP server + web UI on http://127.0.0.1:8000
 .\.venv\Scripts\python.exe run.py
 ```
 
-Or double-click `start_windows.bat`. Run all tests and evaluations with:
+</details>
 
-```powershell
-.\.venv\Scripts\python.exe tests/test_components.py
-.\.venv\Scripts\python.exe tests/test_system.py
-.\.venv\Scripts\python.exe evals/local_eval.py
-.\.venv\Scripts\python.exe evals/recovery_eval.py
+<details>
+<summary><b>macOS / Linux</b></summary>
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+cd frontend
+npm ci
+npm run build
+cd ..
+python run.py
 ```
 
-### Environment Variables
+</details>
 
-See [.env.example](.env.example) for the complete list. Key settings:
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Local MCP is `http://127.0.0.1:8000/mcp`; local OpenAPI is [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). Build the frontend before starting the server. For frontend development, run `npm run dev` in `frontend/` with the backend running separately.
 
-- `DATABASE_URL` — PostgreSQL URI (e.g. Supabase Session pooler); uses local SQLite automatically if unset.
-- `GROQ_API_KEYS` / `GROQ_API_KEY` & `GEMINI_API_KEYS` / `GEMINI_API_KEY` — optional comma-separated failover keys.
-- `AGENT_MODE` — `auto` (default), `llm`, or `offline`.
-- `ENABLE_EVAL_TOKENS` — `true` (required for `/api/eval/token`).
-- `ENABLE_WEATHER` — `false` (set `true` for live Open-Meteo city-center estimates).
-- `MCP_ALLOWED_HOSTS` / `MCP_ALLOWED_ORIGINS` — exact public hostnames for `/mcp` DNS-rebinding protection.
+### Configure the environment
+
+Edit a private `.env` copied from [`.env.example`](.env.example).
+
+```dotenv
+AGENT_MODE=auto
+GROQ_API_KEY=
+GEMINI_API_KEY=
+GROQ_MODEL=qwen/qwen3.8-27b
+GEMINI_MODEL=gemini-3.5-flash-lite
+DATABASE_URL=
+ENABLE_EVAL_TOKENS=true
+ENABLE_WEATHER=false
+```
+
+| Setting | Purpose |
+|---|---|
+| `AGENT_MODE` | `auto`: parser first; `llm`: provider planning for ordering; `offline`: no provider calls |
+| `GROQ_API_KEYS`, `GEMINI_API_KEYS` | Optional comma-separated server-side failover keys; singular keys also supported |
+| Model names | Configurable as model availability changes |
+| `DATABASE_URL` | PostgreSQL connection URI; leave unset for local SQLite |
+| `TWIGGY_DB` | Explicit SQLite override; remove/unset for PostgreSQL |
+| `MCP_ALLOWED_HOSTS`, `MCP_ALLOWED_ORIGINS` | Exact trusted public host and origin allowlists |
+| `ENABLE_EVAL_TOKENS` | Keep true for the hackathon evaluator |
+| `ORDER_STEP_SECONDS` | Status simulator interval (default 20 seconds) |
+| Provider token rates | Optional input/output USD per million tokens for cost accounting |
+
+Never commit credentials, database URLs, bearer tokens or `.env`. Use fresh project keys and keep real secrets server-side. Confirm the database mode through `/api/health`.
+
+### Reproduce tests
+
+From the repository root, with dependencies installed (use the virtual environment Python):
+
+```bash
+python tests/test_components.py
+python tests/test_system.py
+python evals/local_eval.py
+python evals/recovery_eval.py
+
+# Provider evaluation with configured credentials
+python evals/local_eval.py --mode llm --output evals/live_results.json
+
+# Run against the hosted service (creates simulated users and orders)
+python evals/run_evals.py --base-url https://twiggy-genie-ekzy.onrender.com --output evals/deployed_results.json
+```
+
+The original evaluator uses independent profiles, verifies resulting cart/order state, and scores appropriate clarifications/refusals according to expectations. CI builds the frontend, runs integration/component checks, and gates on the established strict/recovery baseline and zero observed violations.
+
+## Deployment
+
+The repository includes a multi-stage [Dockerfile](Dockerfile), [Compose file](docker-compose.yml), [Render blueprint](render.yaml) and [GitHub Actions workflow](.github/workflows/ci.yml). One FastAPI process serves the built frontend, REST routes, SSE and remote MCP over HTTPS.
+
+For public deployment, configure a PostgreSQL URI and private provider keys, exact MCP allowed hosts/origins, and the platform's port. Do not force a SQLite path when using PostgreSQL. Use a single worker for the current per-process agent locks and rate limiter. Check health, auth, all eight tools, invalid/replayed confirmation handling, and streaming from outside the local network before judging. Treat the hosted URL as an endpoint to verify, not an uptime guarantee.
+
+## Project map
+
+| Path | Responsibility |
+|---|---|
+| [`frontend/`](frontend/) | React chat, cart, authentication, tracking and group UI |
+| [`twiggy/app.py`](twiggy/app.py) | FastAPI, auth middleware, REST, SSE and MCP mounting |
+| [`twiggy/agent.py`](twiggy/agent.py) | Intent extraction, LangGraph, multi-turn controller |
+| [`twiggy/tools.py`](twiggy/tools.py) | Eight official MCP handlers and schemas |
+| [`twiggy/commerce.py`](twiggy/commerce.py) | Catalogue, database, cart checks, confirmation and orders |
+| [`twiggy/security.py`](twiggy/security.py) | Admission control and response hardening |
+| [`twiggy/recommendations.py`](twiggy/recommendations.py) | IST time and optional weather |
+| [`data/`](data/) | Unmodified competition catalogue and intents |
+| [`tests/`](tests/) · [`evals/`](evals/) | Tests, reproducible benchmarks and results |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Design, data model and safety invariants |
 
 ---
 
-## Repository Structure
+<div align="center">
 
-```text
-twiggy_genie/
-├── twiggy/
-│   ├── commerce.py          # DB layer (Postgres/SQLite), guardrails, cart, orders, groups
-│   ├── tools.py             # Official MCP SDK server & 8 typed tool schemas
-│   ├── agent.py             # LangGraph StateGraph agent & multi-key LLM failover
-│   ├── app.py               # FastAPI routes, auth, SSE streaming, MCP mount
-│   ├── security.py          # Rate limiter, body-size cap & security headers
-│   └── recommendations.py   # Time-of-day & optional Open-Meteo weather ideas
-├── frontend/                # React 18 + TypeScript + Vite web app
-├── data/                    # Original 120 restaurants, 3,000 dishes, 40 intents
-├── tests/                   # Component & HTTP/MCP integration suites
-├── evals/                   # Reproducible eval runners, results & failure analysis
-├── .github/workflows/ci.yml # Automated build, test & safety CI gate
-├── Dockerfile               # Multi-stage Node + Python 3.12 container
-├── render.yaml              # Render deployment Blueprint
-└── ARCHITECTURE.md          # Detailed system design & safety invariants
-```
+**Built for India AI Open · Twiggy Genie**
+
+*Natural language at the edge. Deterministic safety at the core.*
+
+[Try the demo](https://twiggy-genie-ekzy.onrender.com/) · [Read the architecture](ARCHITECTURE.md) · [Inspect evaluation evidence](evals/)
+
+</div>
