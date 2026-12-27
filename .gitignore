@@ -6,3 +6,5 @@ __pycache__/
 .pytest_cache/
 *.sqlite3*
 *.zip
+frontend/node_modules/
+frontend/dist/

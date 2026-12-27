@@ -5,3 +5,5 @@ runtime
 __pycache__
 *.pyc
 *.zip
+frontend/node_modules
+frontend/dist

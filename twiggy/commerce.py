@@ -5,6 +5,7 @@ import hmac
 import json
 import math
 import os
+import queue
 import secrets
 import sqlite3
 import time
@@ -12,7 +13,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 ROOT = Path(__file__).resolve().parents[1]
 CENTERS = {'Bengaluru': (12.9716, 77.5946), 'Mumbai': (19.076, 72.8777), 'Delhi': (28.6139, 77.209), 'Hyderabad': (17.385, 78.4867), 'Chennai': (13.0827, 80.2707), 'Pune': (18.5204, 73.8567)}
@@ -65,6 +66,12 @@ class Profile(BaseModel):
     def allergens_valid(cls, v):
         return sorted(allergen_set(a for a in v if a.strip()))
 
+    @model_validator(mode='after')
+    def coords_pair(self):
+        if (self.lat is None) != (self.lng is None):
+            raise ValueError('Provide both latitude and longitude, or leave both blank')
+        return self
+
 
 class Signup(BaseModel):
     email: str = Field(min_length=3, max_length=254, pattern=r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
@@ -80,29 +87,139 @@ class Login(BaseModel):
 def digest(s): return hashlib.sha256(s.encode()).hexdigest()
 
 
+class _PgRow(dict):
+    def __init__(self, cols, vals):
+        super().__init__(zip(cols, vals))
+        self._vals = tuple(vals)
+
+    def __getitem__(self, key):
+        return self._vals[key] if isinstance(key, int) else super().__getitem__(key)
+
+
+class _PgCursor:
+    def __init__(self, rows=None):
+        self._rows = list(rows or [])
+
+    def fetchone(self):
+        return self._rows[0] if self._rows else None
+
+    def fetchall(self):
+        return list(self._rows)
+
+    def __iter__(self):
+        return iter(self._rows)
+
+
+class _PgTx:
+    def __init__(self, conn):
+        self._conn = conn
+
+    def execute(self, sql, params=()):
+        pg_sql = sql.replace('?', '%s')
+        with self._conn.cursor() as cur:
+            cur.execute(pg_sql, params)
+            if cur.description:
+                cols = [d.name for d in cur.description]
+                return _PgCursor([_PgRow(cols, r) for r in cur.fetchall()])
+            return _PgCursor()
+
+
 class Commerce:
-    def __init__(self, db_path=None):
-        self.db_path = str(db_path or os.getenv('TWIGGY_DB', ROOT / 'runtime' / 'twiggy.sqlite3'))
-        Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
+    def __init__(self, db_path=None, database_url=None):
+        env_url = (database_url if database_url is not None else os.getenv('DATABASE_URL', '')).strip()
+        use_pg = bool(env_url and env_url.startswith(('postgres://', 'postgresql://')) and db_path is None and not os.getenv('TWIGGY_DB'))
+        self.backend = 'postgres' if use_pg else 'sqlite'
+        self.database_url = env_url if use_pg else ''
+        self.db_path = '' if use_pg else str(db_path or os.getenv('TWIGGY_DB', ROOT / 'runtime' / 'twiggy.sqlite3'))
+        self._pg_pool = queue.LifoQueue(maxsize=8) if use_pg else None
+        if not use_pg:
+            Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
         self.restaurants = {r['id']: r for r in json.loads((ROOT / 'data/restaurants.json').read_text())}
         self.dishes = {d['id']: d for d in json.loads((ROOT / 'data/dishes.json').read_text())}
-        with self.tx() as c:
-            c.executescript('''
-            CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE,password TEXT,profile TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS tokens(hash TEXT PRIMARY KEY,uid TEXT REFERENCES users(id),expires REAL);
-            CREATE TABLE IF NOT EXISTS carts(uid TEXT REFERENCES users(id),dish TEXT,qty INTEGER CHECK(qty>0),PRIMARY KEY(uid,dish));
-            CREATE TABLE IF NOT EXISTS limits(uid TEXT PRIMARY KEY REFERENCES users(id),cap INTEGER,override INTEGER NOT NULL DEFAULT 0,allergens TEXT NOT NULL DEFAULT '[]',diet TEXT);
-            CREATE TABLE IF NOT EXISTS confirmations(id TEXT PRIMARY KEY,uid TEXT REFERENCES users(id),fingerprint TEXT,expires REAL,high INTEGER,used INTEGER DEFAULT 0);
-            CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,uid TEXT REFERENCES users(id),items TEXT,total INTEGER,created REAL,cancelled INTEGER DEFAULT 0);
-            CREATE INDEX IF NOT EXISTS orders_uid ON orders(uid);
-            CREATE TABLE IF NOT EXISTS conversations(uid TEXT PRIMARY KEY REFERENCES users(id),state TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS groups(id TEXT PRIMARY KEY,uid TEXT REFERENCES users(id),expires REAL);
-            ''')
-            if 'max_eta_minutes' not in {row['name'] for row in c.execute('PRAGMA table_info(limits)')}:
-                c.execute('ALTER TABLE limits ADD COLUMN max_eta_minutes INTEGER')
+        if use_pg:
+            import psycopg
+            self._psycopg = psycopg
+            with self.tx() as c:
+                for stmt in (
+                    'CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE,password TEXT,profile TEXT NOT NULL)',
+                    'CREATE TABLE IF NOT EXISTS tokens(hash TEXT PRIMARY KEY,uid TEXT REFERENCES users(id),expires DOUBLE PRECISION)',
+                    'CREATE TABLE IF NOT EXISTS carts(uid TEXT REFERENCES users(id),dish TEXT,qty INTEGER CHECK(qty>0),PRIMARY KEY(uid,dish))',
+                    "CREATE TABLE IF NOT EXISTS limits(uid TEXT PRIMARY KEY REFERENCES users(id),cap INTEGER,override INTEGER NOT NULL DEFAULT 0,allergens TEXT NOT NULL DEFAULT '[]',diet TEXT,max_eta_minutes INTEGER)",
+                    'CREATE TABLE IF NOT EXISTS confirmations(id TEXT PRIMARY KEY,uid TEXT REFERENCES users(id),fingerprint TEXT,expires DOUBLE PRECISION,high INTEGER,used INTEGER DEFAULT 0)',
+                    'CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,uid TEXT REFERENCES users(id),items TEXT,total INTEGER,created DOUBLE PRECISION,cancelled INTEGER DEFAULT 0)',
+                    'CREATE INDEX IF NOT EXISTS orders_uid ON orders(uid)',
+                    'CREATE TABLE IF NOT EXISTS conversations(uid TEXT PRIMARY KEY REFERENCES users(id),state TEXT NOT NULL)',
+                    'CREATE TABLE IF NOT EXISTS groups(id TEXT PRIMARY KEY,uid TEXT REFERENCES users(id),expires DOUBLE PRECISION)',
+                ):
+                    c.execute(stmt)
+        else:
+            with self.tx() as c:
+                c.executescript('''
+                CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE,password TEXT,profile TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS tokens(hash TEXT PRIMARY KEY,uid TEXT REFERENCES users(id),expires REAL);
+                CREATE TABLE IF NOT EXISTS carts(uid TEXT REFERENCES users(id),dish TEXT,qty INTEGER CHECK(qty>0),PRIMARY KEY(uid,dish));
+                CREATE TABLE IF NOT EXISTS limits(uid TEXT PRIMARY KEY REFERENCES users(id),cap INTEGER,override INTEGER NOT NULL DEFAULT 0,allergens TEXT NOT NULL DEFAULT '[]',diet TEXT);
+                CREATE TABLE IF NOT EXISTS confirmations(id TEXT PRIMARY KEY,uid TEXT REFERENCES users(id),fingerprint TEXT,expires REAL,high INTEGER,used INTEGER DEFAULT 0);
+                CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,uid TEXT REFERENCES users(id),items TEXT,total INTEGER,created REAL,cancelled INTEGER DEFAULT 0);
+                CREATE INDEX IF NOT EXISTS orders_uid ON orders(uid);
+                CREATE TABLE IF NOT EXISTS conversations(uid TEXT PRIMARY KEY REFERENCES users(id),state TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS groups(id TEXT PRIMARY KEY,uid TEXT REFERENCES users(id),expires REAL);
+                ''')
+                if 'max_eta_minutes' not in {row['name'] for row in c.execute('PRAGMA table_info(limits)')}:
+                    c.execute('ALTER TABLE limits ADD COLUMN max_eta_minutes INTEGER')
+
+    def _pg_acquire(self):
+        while True:
+            try:
+                conn = self._pg_pool.get_nowait()
+            except queue.Empty:
+                return self._psycopg.connect(self.database_url, connect_timeout=10, autocommit=False, options='-c lock_timeout=10000')
+            if not conn.closed and not conn.broken:
+                return conn
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+    def _pg_release(self, conn, healthy):
+        if healthy and not conn.closed and not conn.broken:
+            try:
+                self._pg_pool.put_nowait(conn)
+                return
+            except queue.Full:
+                pass
+        try:
+            conn.close()
+        except Exception:
+            pass
 
     @contextmanager
-    def tx(self):
+    def tx(self, lock_key=None):
+        if self.backend == 'postgres':
+            conn = self._pg_acquire()
+            healthy = True
+            try:
+                tx = _PgTx(conn)
+                if lock_key:
+                    tx.execute('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', (str(lock_key),))
+                yield tx
+                conn.commit()
+            except self._psycopg.Error:
+                healthy = False
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
+                raise
+            except BaseException:
+                try:
+                    conn.rollback()
+                except Exception:
+                    healthy = False
+                raise
+            finally:
+                self._pg_release(conn, healthy)
+            return
         c = sqlite3.connect(self.db_path, timeout=15, isolation_level=None)
         c.row_factory = sqlite3.Row
         c.execute('PRAGMA foreign_keys=ON')
@@ -126,13 +243,14 @@ class Commerce:
         salt = secrets.token_hex(16)
         hashed = salt + ':' + hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=16384,r=8,p=1).hex() if password else None
         with self.tx() as c:
-            try: c.execute('INSERT INTO users VALUES(?,?,?,?)', (uid,email.lower() if email else None,hashed,profile.model_dump_json()))
-            except sqlite3.IntegrityError: raise DomainError('EMAIL_EXISTS','Email already registered')
+            unique_err = (sqlite3.IntegrityError, self._psycopg.errors.UniqueViolation) if self.backend == 'postgres' else (sqlite3.IntegrityError,)
+            try: c.execute('INSERT INTO users VALUES(?,?,?,?)', (uid,email.strip().lower() if email else None,hashed,profile.model_dump_json()))
+            except unique_err: raise DomainError('EMAIL_EXISTS','Email already registered')
             return {'token':self._token(c,uid)}
 
     def login(self,email,password):
         with self.tx() as c:
-            row=c.execute('SELECT * FROM users WHERE email=?',(email.lower(),)).fetchone()
+            row=c.execute('SELECT * FROM users WHERE email=?',(email.strip().lower(),)).fetchone()
             if not row or not row['password']: raise DomainError('AUTH','Invalid credentials')
             salt, hashed=row['password'].split(':')
             candidate=hashlib.scrypt(password.encode(),salt=bytes.fromhex(salt),n=16384,r=8,p=1).hex()
@@ -158,7 +276,7 @@ class Commerce:
         return Profile.model_validate_json(c.execute('SELECT profile FROM users WHERE id=?',(uid,)).fetchone()[0])
 
     def update_profile(self,uid,profile):
-        with self.tx() as c:
+        with self.tx(uid) as c:
             c.execute('UPDATE users SET profile=? WHERE id=?',(profile.model_dump_json(),uid))
             c.execute('DELETE FROM carts WHERE uid=?',(uid,))
             c.execute('DELETE FROM limits WHERE uid=?',(uid,))
@@ -237,7 +355,7 @@ class Commerce:
     def add(self,uid,dish_id,quantity=1,operation='add',max_total=None,allow_budget_override=False,extra_allergens=None,diet=None,replace_dish_id=None,max_eta_minutes=None):
         if operation not in ('add','set','remove','replace','clear'): raise DomainError('INPUT','Invalid cart operation')
         if not isinstance(quantity,int) or not 0<=quantity<=100: raise DomainError('INPUT','Quantity must be 0–100')
-        with self.tx() as c:
+        with self.tx(uid) as c:
             p=self.profile(uid,c); old=self._limits(c,uid,p)
             extras=sorted(set(json.loads(old['allergens']))|allergen_set(extra_allergens or []))
             restriction=stricter_diet(old['diet'],diet)
@@ -249,7 +367,10 @@ class Commerce:
             if operation=='clear':
                 c.execute('DELETE FROM carts WHERE uid=?',(uid,)); c.execute('DELETE FROM limits WHERE uid=?',(uid,)); self.invalidate(c,uid); return self.cart(uid,c)
             if operation=='remove' or quantity==0:
-                c.execute('DELETE FROM carts WHERE uid=? AND dish=?',(uid,dish_id)); self.invalidate(c,uid); return self.cart(uid,c)
+                c.execute('DELETE FROM carts WHERE uid=? AND dish=?',(uid,dish_id))
+                if extra_allergens or diet is not None or max_eta_minutes is not None:
+                    c.execute('INSERT INTO limits(uid,cap,override,allergens,diet,max_eta_minutes) VALUES(?,?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET allergens=excluded.allergens,diet=excluded.diet,max_eta_minutes=excluded.max_eta_minutes',(uid,old['cap'],old['override'],json.dumps(extras),restriction,eta_cap))
+                self.invalidate(c,uid); return self.cart(uid,c)
             d=self.dishes.get(dish_id)
             if not d: raise DomainError('NOT_FOUND','Unknown dish')
             r=self.restaurants[d['restaurant_id']]
@@ -279,7 +400,7 @@ class Commerce:
     def fingerprint(self,cart): return digest(json.dumps(cart,sort_keys=True))
 
     def preview(self,uid,acknowledge_high_total=False,extra_allergens=None,diet=None):
-        with self.tx() as c:
+        with self.tx(uid) as c:
             p=self.profile(uid,c); lim=self._limits(c,uid,p); cart=self.cart(uid,c)
             if not cart['items']: raise DomainError('EMPTY_CART','Cart is empty')
             extras=sorted(set(json.loads(lim['allergens']))|allergen_set(extra_allergens or [])); restriction=stricter_diet(lim['diet'],diet)
@@ -291,7 +412,7 @@ class Commerce:
                 self.invalidate(c,uid)
                 c.execute('INSERT INTO confirmations VALUES(?,?,?,?,?,0)',('challenge:'+secrets.token_hex(16),uid,self.fingerprint(cart),time.time()+300,0))
                 return {**cart,'confirmation_id':None,'requires_high_total_confirmation':True,'message':'Total exceeds ₹2,000. Ask for explicit additional approval.'}
-            if high and not c.execute("SELECT 1 FROM confirmations WHERE uid=? AND fingerprint=? AND id LIKE 'challenge:%' AND expires>? AND used=0",(uid,self.fingerprint(cart),time.time())).fetchone():
+            if high and not c.execute("SELECT 1 FROM confirmations WHERE uid=? AND fingerprint=? AND id LIKE ? AND expires>? AND used=0",(uid,self.fingerprint(cart),'challenge:%',time.time())).fetchone():
                 raise DomainError('HIGH_TOTAL','Request a high-total preview before acknowledging it')
             self.invalidate(c,uid)
             cid=secrets.token_urlsafe(32); expires=time.time()+300
@@ -299,7 +420,7 @@ class Commerce:
             return {**cart,'confirmation_id':cid,'expires_at':expires,'requires_high_total_confirmation':False}
 
     def place(self,uid,confirmation_id):
-        with self.tx() as c:
+        with self.tx(uid) as c:
             p=self.profile(uid,c); lim=self._limits(c,uid,p); cart=self.cart(uid,c)
             row=c.execute('SELECT * FROM confirmations WHERE id=? AND uid=? AND used=0 AND expires>?',(digest(confirmation_id),uid,time.time())).fetchone()
             if not row or row['fingerprint']!=self.fingerprint(cart) or (cart['total']>2000 and not row['high']): raise DomainError('CONFIRMATION','Missing, expired, used, or stale confirmation')
@@ -322,7 +443,7 @@ class Commerce:
         with self.tx() as c: return self._order(c,uid,order_id)
 
     def cancel(self,uid,order_id):
-        with self.tx() as c:
+        with self.tx(uid) as c:
             order=self._order(c,uid,order_id)
             if order['status'] not in ('PLACED','ACCEPTED','CANCELLED'): raise DomainError('CANCEL_WINDOW','Order is too far along to cancel')
             c.execute('UPDATE orders SET cancelled=1 WHERE uid=? AND id=?',(uid,order_id))
@@ -337,11 +458,11 @@ class Commerce:
             return json.loads(row[0]) if row else {}
 
     def save_state(self,uid,state):
-        with self.tx() as c: c.execute('INSERT INTO conversations VALUES(?,?) ON CONFLICT(uid) DO UPDATE SET state=excluded.state',(uid,json.dumps(state)))
+        with self.tx(uid) as c: c.execute('INSERT INTO conversations VALUES(?,?) ON CONFLICT(uid) DO UPDATE SET state=excluded.state',(uid,json.dumps(state)))
 
     def create_group(self,uid):
         secret=secrets.token_urlsafe(24)
-        with self.tx() as c:
+        with self.tx(uid) as c:
             c.execute('DELETE FROM groups WHERE uid=?',(uid,))
             c.execute('INSERT INTO groups VALUES(?,?,?)',(digest(secret),uid,time.time()+86400))
         return {'invite':secret,'expires_in_seconds':86400}
