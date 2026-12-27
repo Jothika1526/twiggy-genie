@@ -307,7 +307,10 @@ def _parse_intent_node(gs: _GraphState) -> dict[str, Any]:
         # A provider-inferred amount cannot authorize raising an existing smaller cart cap.
         if plan.max_total and explicit_budget is None: plan.max_total=min(plan.max_total,commerce.cart(uid)['budget'])
     elif error: usage.update(provider='offline_fallback',provider_error=error,estimated_cost_usd=None)
-    if prior and plan.action=='search':
+    # A broad "list dishes in my city" / "show all dishes" browse should clear stale food/price/ETA filters
+    # from an earlier failed clarification while still enforcing profile & session diet/allergen rules.
+    broad_reset=bool(plan.browse and not plan.query and not plan.cuisine and explicit_budget is None and plan.max_eta_minutes is None and plan.min_spice is None and plan.max_spice is None and re.search(r'\b(all|city|available|present|everything|dishes|menu)\b',t))
+    if prior and plan.action=='search' and not broad_reset:
         plan=merge_intents(prior,plan)
     if pending_edit and plan.action=='search':
         plan=Intent.model_validate(pending_edit['plan'])
