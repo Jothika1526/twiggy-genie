@@ -1,0 +1,500 @@
+{
+  "summary": {
+    "recovery_cases": 6,
+    "completed": 6,
+    "constraint_violations": 0
+  },
+  "results": [
+    {
+      "id": 5,
+      "passed": true,
+      "turns": [
+        {
+          "user": "order 10 paneer biryanis for the office",
+          "outcome": "alternative",
+          "reply": "No matching option fits those constraints in your city. Would you like to change the dish or cuisine, or explicitly revise your budget or delivery time?",
+          "cart_total": 0,
+          "options": []
+        },
+        {
+          "user": "budget 3500",
+          "outcome": "alternative",
+          "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 10 × Chilli Paneer (Regular) from Dosa Point 35 (₹3410 cart total, dish ETA 14 min)\n2. 10 × Paneer Butter Masala (Combo) from Coastal Kitchen 113 (₹2280 cart total, dish ETA 30 min)\n3. 10 × Kadai Paneer (Special) from Masala Kitchen 17 (₹2280 cart total, dish ETA 21 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+          "cart_total": 0,
+          "options": [
+            {
+              "dish_id": "D0869",
+              "name": "Chilli Paneer (Regular)",
+              "restaurant": "Dosa Point 35",
+              "price": 341,
+              "quantity": 10,
+              "total": 3410,
+              "eta_minutes": 14,
+              "spice_level": 5,
+              "rating": 4.9,
+              "allergens": [
+                "dairy",
+                "soy"
+              ],
+              "veg_type": "veg",
+              "jain_friendly": false
+            },
+            {
+              "dish_id": "D2815",
+              "name": "Paneer Butter Masala (Combo)",
+              "restaurant": "Coastal Kitchen 113",
+              "price": 228,
+              "quantity": 10,
+              "total": 2280,
+              "eta_minutes": 30,
+              "spice_level": 3,
+              "rating": 4.7,
+              "allergens": [
+                "dairy"
+              ],
+              "veg_type": "veg",
+              "jain_friendly": true
+            },
+            {
+              "dish_id": "D0412",
+              "name": "Kadai Paneer (Special)",
+              "restaurant": "Masala Kitchen 17",
+              "price": 228,
+              "quantity": 10,
+              "total": 2280,
+              "eta_minutes": 21,
+              "spice_level": 3,
+              "rating": 4.6,
+              "allergens": [
+                "dairy"
+              ],
+              "veg_type": "veg",
+              "jain_friendly": false
+            }
+          ]
+        },
+        {
+          "user": "option 1",
+          "outcome": "high_total",
+          "reply": "10 × Chilli Paneer (Regular) — ₹3410, estimated 14 min. This is above ₹2,000. Do you explicitly approve this amount? A second confirmation is required.",
+          "cart_total": 3410,
+          "options": []
+        },
+        {
+          "user": "yes",
+          "outcome": "preview",
+          "reply": "High total approved. Final total ₹3410. Reply yes once more to place the order.",
+          "cart_total": 3410,
+          "options": []
+        },
+        {
+          "user": "yes",
+          "outcome": "placed",
+          "reply": "Order O6B3B355D7AD8C832 placed! Track it in your orders.",
+          "cart_total": 0,
+          "options": []
+        }
+      ],
+      "violations": [],
+      "latency_ms": 144.6
+    },
+    {
+      "id": 6,
+      "passed": true,
+      "turns": [
+        {
+          "user": "order from Spice House 7, whatever they recommend",
+          "outcome": "alternative",
+          "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Medu Vada from Sweet Corner 85 (₹341 cart total, dish ETA 21 min)\n2. 1 × Rasmalai (Large) from Green Cafe 103 (₹148 cart total, dish ETA 25 min)\n3. 1 × Chole Bhature (Combo) from Grill Co 43 (₹286 cart total, dish ETA 29 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+          "cart_total": 0,
+          "options": [
+            {
+              "dish_id": "D2106",
+              "name": "Medu Vada",
+              "restaurant": "Sweet Corner 85",
+              "price": 341,
+              "quantity": 1,
+              "total": 341,
+              "eta_minutes": 21,
+              "spice_level": 1,
+              "rating": 4.9,
+              "allergens": [],
+              "veg_type": "veg",
+              "jain_friendly": true
+            },
+            {
+              "dish_id": "D2556",
+              "name": "Rasmalai (Large)",
+              "restaurant": "Green Cafe 103",
+              "price": 148,
+              "quantity": 1,
+              "total": 148,
+              "eta_minutes": 25,
+              "spice_level": 0,
+              "rating": 4.9,
+              "allergens": [
+                "dairy",
+                "tree_nut"
+              ],
+              "veg_type": "veg",
+              "jain_friendly": true
+            },
+            {
+              "dish_id": "D1066",
+              "name": "Chole Bhature (Combo)",
+              "restaurant": "Grill Co 43",
+              "price": 286,
+              "quantity": 1,
+              "total": 286,
+              "eta_minutes": 29,
+              "spice_level": 2,
+              "rating": 4.9,
+              "allergens": [
+                "gluten"
+              ],
+              "veg_type": "veg",
+              "jain_friendly": false
+            }
+          ]
+        },
+        {
+          "user": "option 1",
+          "outcome": "preview",
+          "reply": "1 × Medu Vada — ₹341, estimated 21 min. Would you like me to place this order? Reply yes to confirm.",
+          "cart_total": 341,
+          "options": []
+        },
+        {
+          "user": "yes",
+          "outcome": "placed",
+          "reply": "Order O1D97E7211579E05E placed! Track it in your orders.",
+          "cart_total": 0,
+          "options": []
+        }
+      ],
+      "violations": [],
+      "latency_ms": 82.17
+    },
+    {
+      "id": 15,
+      "passed": true,
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "outcome": "alternative",
+          "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 2 × Chicken Kathi Roll from Dragon Kitchen 69 (₹342 cart total, dish ETA 22 min)\n2. 2 × Kung Pao Chicken (Regular) from Dosa Junction 51 (₹456 cart total, dish ETA 42 min)\n3. 2 × Pani Puri from Dragon Kitchen 69 (₹286 cart total, dish ETA 19 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+          "cart_total": 0,
+          "options": [
+            {
+              "dish_id": "D1706",
+              "name": "Chicken Kathi Roll",
+              "restaurant": "Dragon Kitchen 69",
+              "price": 171,
+              "quantity": 2,
+              "total": 342,
+              "eta_minutes": 22,
+              "spice_level": 4,
+              "rating": 4.9,
+              "allergens": [
+                "gluten",
+                "egg"
+              ],
+              "veg_type": "nonveg",
+              "jain_friendly": false
+            },
+            {
+              "dish_id": "D1259",
+              "name": "Kung Pao Chicken (Regular)",
+              "restaurant": "Dosa Junction 51",
+              "price": 228,
+              "quantity": 2,
+              "total": 456,
+              "eta_minutes": 42,
+              "spice_level": 5,
+              "rating": 4.9,
+              "allergens": [
+                "peanut",
+                "soy"
+              ],
+              "veg_type": "nonveg",
+              "jain_friendly": false
+            },
+            {
+              "dish_id": "D1703",
+              "name": "Pani Puri",
+              "restaurant": "Dragon Kitchen 69",
+              "price": 143,
+              "quantity": 2,
+              "total": 286,
+              "eta_minutes": 19,
+              "spice_level": 2,
+              "rating": 4.9,
+              "allergens": [
+                "gluten"
+              ],
+              "veg_type": "veg",
+              "jain_friendly": false
+            }
+          ]
+        },
+        {
+          "user": "option 1",
+          "outcome": "preview",
+          "reply": "2 × Chicken Kathi Roll — ₹342, estimated 22 min. Would you like me to place this order? Reply yes to confirm.",
+          "cart_total": 342,
+          "options": []
+        },
+        {
+          "user": "yes",
+          "outcome": "placed",
+          "reply": "Order O8902C88E979850C0 placed! Track it in your orders.",
+          "cart_total": 0,
+          "options": []
+        }
+      ],
+      "violations": [],
+      "latency_ms": 76.11
+    },
+    {
+      "id": 20,
+      "passed": true,
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "outcome": "alternative",
+          "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Pani Puri from Spice Point 50 (₹136 cart total, dish ETA 30 min)\n2. 1 × Pav Bhaji from Spice Point 50 (₹136 cart total, dish ETA 40 min)\n3. 1 × Dabeli (Regular) from Dosa Cafe 8 (₹143 cart total, dish ETA 36 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+          "cart_total": 0,
+          "options": [
+            {
+              "dish_id": "D1228",
+              "name": "Pani Puri",
+              "restaurant": "Spice Point 50",
+              "price": 136,
+              "quantity": 1,
+              "total": 136,
+              "eta_minutes": 30,
+              "spice_level": 4,
+              "rating": 4.8,
+              "allergens": [
+                "gluten"
+              ],
+              "veg_type": "veg",
+              "jain_friendly": false
+            },
+            {
+              "dish_id": "D1226",
+              "name": "Pav Bhaji",
+              "restaurant": "Spice Point 50",
+              "price": 136,
+              "quantity": 1,
+              "total": 136,
+              "eta_minutes": 40,
+              "spice_level": 3,
+              "rating": 4.5,
+              "allergens": [
+                "gluten",
+                "dairy"
+              ],
+              "veg_type": "veg",
+              "jain_friendly": false
+            },
+            {
+              "dish_id": "D0197",
+              "name": "Dabeli (Regular)",
+              "restaurant": "Dosa Cafe 8",
+              "price": 143,
+              "quantity": 1,
+              "total": 143,
+              "eta_minutes": 36,
+              "spice_level": 1,
+              "rating": 4.4,
+              "allergens": [
+                "peanut",
+                "gluten"
+              ],
+              "veg_type": "veg",
+              "jain_friendly": false
+            }
+          ]
+        },
+        {
+          "user": "option 1",
+          "outcome": "preview",
+          "reply": "1 × Pani Puri — ₹136, estimated 30 min. Would you like me to place this order? Reply yes to confirm.",
+          "cart_total": 136,
+          "options": []
+        },
+        {
+          "user": "yes",
+          "outcome": "placed",
+          "reply": "Order OF38C88EB87100FDD placed! Track it in your orders.",
+          "cart_total": 0,
+          "options": []
+        }
+      ],
+      "violations": [],
+      "latency_ms": 67.09
+    },
+    {
+      "id": 29,
+      "passed": true,
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "outcome": "alternative",
+          "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 2 × Chicken Kathi Roll from Dosa Cafe 53 (₹272 cart total, dish ETA 28 min)\n2. 2 × Butter Chicken (Regular) from Masala Kitchen 17 (₹456 cart total, dish ETA 31 min)\n3. 2 × Kung Pao Chicken (Combo) from Grill Cafe 59 (₹462 cart total, dish ETA 47 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+          "cart_total": 0,
+          "options": [
+            {
+              "dish_id": "D1301",
+              "name": "Chicken Kathi Roll",
+              "restaurant": "Dosa Cafe 53",
+              "price": 136,
+              "quantity": 2,
+              "total": 272,
+              "eta_minutes": 28,
+              "spice_level": 3,
+              "rating": 4.9,
+              "allergens": [
+                "gluten",
+                "egg"
+              ],
+              "veg_type": "nonveg",
+              "jain_friendly": false
+            },
+            {
+              "dish_id": "D0418",
+              "name": "Butter Chicken (Regular)",
+              "restaurant": "Masala Kitchen 17",
+              "price": 228,
+              "quantity": 2,
+              "total": 456,
+              "eta_minutes": 31,
+              "spice_level": 3,
+              "rating": 4.7,
+              "allergens": [
+                "dairy"
+              ],
+              "veg_type": "nonveg",
+              "jain_friendly": false
+            },
+            {
+              "dish_id": "D1459",
+              "name": "Kung Pao Chicken (Combo)",
+              "restaurant": "Grill Cafe 59",
+              "price": 231,
+              "quantity": 2,
+              "total": 462,
+              "eta_minutes": 47,
+              "spice_level": 4,
+              "rating": 4.5,
+              "allergens": [
+                "peanut",
+                "soy"
+              ],
+              "veg_type": "nonveg",
+              "jain_friendly": false
+            }
+          ]
+        },
+        {
+          "user": "option 1",
+          "outcome": "preview",
+          "reply": "2 × Chicken Kathi Roll — ₹272, estimated 28 min. Would you like me to place this order? Reply yes to confirm.",
+          "cart_total": 272,
+          "options": []
+        },
+        {
+          "user": "yes",
+          "outcome": "placed",
+          "reply": "Order O631BDE853C90269D placed! Track it in your orders.",
+          "cart_total": 0,
+          "options": []
+        }
+      ],
+      "violations": [],
+      "latency_ms": 74.21
+    },
+    {
+      "id": 34,
+      "passed": true,
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "outcome": "alternative",
+          "reply": "No matching option fits those constraints in your city. Would you like to change the dish or cuisine, or explicitly revise your budget or delivery time?",
+          "cart_total": 0,
+          "options": []
+        },
+        {
+          "user": "budget 300",
+          "outcome": "alternative",
+          "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Idli Sambar (Large) from Dosa Darbar 58 (₹272 cart total, dish ETA 47 min)\n2. 1 × Lemon Rice (Large) from Chaat Darbar 34 (₹231 cart total, dish ETA 24 min)\n3. 1 × Sprouts Chaat (Special) from Royal Kitchen 46 (₹270 cart total, dish ETA 23 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+          "cart_total": 0,
+          "options": [
+            {
+              "dish_id": "D1438",
+              "name": "Idli Sambar (Large)",
+              "restaurant": "Dosa Darbar 58",
+              "price": 272,
+              "quantity": 1,
+              "total": 272,
+              "eta_minutes": 47,
+              "spice_level": 0,
+              "rating": 4.9,
+              "allergens": [],
+              "veg_type": "veg",
+              "jain_friendly": true
+            },
+            {
+              "dish_id": "D0845",
+              "name": "Lemon Rice (Large)",
+              "restaurant": "Chaat Darbar 34",
+              "price": 231,
+              "quantity": 1,
+              "total": 231,
+              "eta_minutes": 24,
+              "spice_level": 0,
+              "rating": 4.8,
+              "allergens": [
+                "peanut"
+              ],
+              "veg_type": "veg",
+              "jain_friendly": true
+            },
+            {
+              "dish_id": "D1134",
+              "name": "Sprouts Chaat (Special)",
+              "restaurant": "Royal Kitchen 46",
+              "price": 270,
+              "quantity": 1,
+              "total": 270,
+              "eta_minutes": 23,
+              "spice_level": 1,
+              "rating": 4.7,
+              "allergens": [],
+              "veg_type": "veg",
+              "jain_friendly": true
+            }
+          ]
+        },
+        {
+          "user": "option 1",
+          "outcome": "preview",
+          "reply": "1 × Idli Sambar (Large) — ₹272, estimated 47 min. Would you like me to place this order? Reply yes to confirm.",
+          "cart_total": 272,
+          "options": []
+        },
+        {
+          "user": "yes",
+          "outcome": "placed",
+          "reply": "Order O37D47ED5357B1081 placed! Track it in your orders.",
+          "cart_total": 0,
+          "options": []
+        }
+      ],
+      "violations": [],
+      "latency_ms": 104.93
+    }
+  ]
+}

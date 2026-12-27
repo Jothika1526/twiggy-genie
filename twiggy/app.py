@@ -71,7 +71,12 @@ def context(weather:bool=False,uid:str=Depends(user)): return recommendation_con
 
 
 @app.get('/api/health')
-def health(): return {'status':'ok','database':commerce.backend,'restaurants':len(commerce.restaurants),'dishes':len(commerce.dishes),'provider_configured':bool(os.getenv('GROQ_API_KEY') or os.getenv('GEMINI_API_KEY'))}
+def health(db:bool=False):
+    info={'status':'ok','database':commerce.backend,'restaurants':len(commerce.restaurants),'dishes':len(commerce.dishes),'provider_configured':bool(os.getenv('GROQ_API_KEY') or os.getenv('GEMINI_API_KEY'))}
+    if db:
+        with commerce.tx() as c: c.execute('SELECT 1').fetchone()
+        info['db_ok']=True
+    return info
 
 
 @app.post('/api/signup')

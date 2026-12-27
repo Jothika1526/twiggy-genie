@@ -1,0 +1,15 @@
+services:
+  twiggy:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      HOST: 0.0.0.0
+      TWIGGY_DB: /data/twiggy.sqlite3
+    volumes:
+      - twiggy_data:/data
+    restart: unless-stopped
+volumes:
+  twiggy_data:

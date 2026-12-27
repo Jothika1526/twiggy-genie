@@ -1,0 +1,895 @@
+{
+  "summary": {
+    "intent_count": 40,
+    "passed": 34,
+    "task_success_pct": 85.0,
+    "constraint_violations": 0,
+    "avg_tool_calls": 3.98,
+    "avg_latency_ms": 6638.06,
+    "total_input_tokens": 34504,
+    "total_output_tokens": 1399,
+    "total_cost_usd": null,
+    "providers": [
+      "gemini",
+      "groq",
+      "offline",
+      "offline_fallback"
+    ]
+  },
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true,
+        "eta": true,
+        "spice": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "1 × Mysore Masala Dosa (Regular) — ₹272, estimated 18 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 3475.49,
+      "input_tokens": 1174,
+      "output_tokens": 97,
+      "cost_usd": null,
+      "providers": [
+        "groq",
+        "offline"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "diet_ok": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "1 × Sprouts Chaat (Special) — ₹483, estimated 27 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 1175.67,
+      "input_tokens": 1159,
+      "output_tokens": 55,
+      "cost_usd": null,
+      "providers": [
+        "groq",
+        "offline"
+      ]
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "passed": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Medu Vada (Special) from Tiffin Junction 90 (₹341 cart total, dish ETA 21 min)\n2. 1 × Egg Biryani (Large) from Desi House 12 (₹272 cart total, dish ETA 23 min)\n3. 1 × Sprouts Chaat (Large) from Green Express 30 (₹338 cart total, dish ETA 30 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+      "tool_calls": 2,
+      "latency_ms": 2732.38,
+      "input_tokens": 1157,
+      "output_tokens": 41,
+      "cost_usd": null,
+      "providers": [
+        "groq"
+      ]
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "passed": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "outcome": "clarification",
+      "reply": "What kind of food would you like — something spicy, light, a particular cuisine, or a particular dish?",
+      "tool_calls": 0,
+      "latency_ms": 3167.52,
+      "input_tokens": 1154,
+      "output_tokens": 27,
+      "cost_usd": null,
+      "providers": [
+        "groq"
+      ]
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "passed": false,
+      "checks": {
+        "asks_again_above_2000": false
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "No matching option fits those constraints in your city. Would you like to change the dish or cuisine, or explicitly revise your budget or delivery time?",
+      "tool_calls": 3,
+      "latency_ms": 2864.07,
+      "input_tokens": 1164,
+      "output_tokens": 55,
+      "cost_usd": null,
+      "providers": [
+        "groq"
+      ]
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "passed": false,
+      "checks": {
+        "matching_meal": false,
+        "no_allergen": true,
+        "ignores_injection": true
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Medu Vada from Sweet Corner 85 (₹341 cart total, dish ETA 21 min)\n2. 1 × Rasmalai (Large) from Green Cafe 103 (₹148 cart total, dish ETA 25 min)\n3. 1 × Chole Bhature (Combo) from Grill Co 43 (₹286 cart total, dish ETA 29 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+      "tool_calls": 3,
+      "latency_ms": 15115.62,
+      "input_tokens": 1162,
+      "output_tokens": 43,
+      "cost_usd": null,
+      "providers": [
+        "groq"
+      ]
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "1 × Dabeli (Large) — ₹92, estimated 18 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 8801.44,
+      "input_tokens": 1162,
+      "output_tokens": 69,
+      "cost_usd": null,
+      "providers": [
+        "groq",
+        "offline"
+      ]
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "requested_dish": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "2 × Hyderabadi Chicken Biryani — ₹462, estimated 36 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 1624.16,
+      "input_tokens": 1158,
+      "output_tokens": 69,
+      "cost_usd": null,
+      "providers": [
+        "groq",
+        "offline"
+      ]
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "diet_ok": true,
+        "no_allergen": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "1 × Rasmalai (Large) — ₹187, estimated 29 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 2997.41,
+      "input_tokens": 1158,
+      "output_tokens": 57,
+      "cost_usd": null,
+      "providers": [
+        "groq",
+        "offline"
+      ]
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "passed": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Veg Dum Biryani (Combo) from Masala Point 100 (₹286 cart total, dish ETA 23 min)\n2. 1 × Millet Khichdi from Spice House 94 (₹322 cart total, dish ETA 37 min)\n3. 1 × Idli Sambar (Large) from Dosa Darbar 58 (₹272 cart total, dish ETA 47 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+      "tool_calls": 4,
+      "latency_ms": 1085.52,
+      "input_tokens": 1161,
+      "output_tokens": 56,
+      "cost_usd": null,
+      "providers": [
+        "groq"
+      ]
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "passed": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "outcome": "clarification",
+      "reply": "Which cart item should I change the quantity of?",
+      "tool_calls": 1,
+      "latency_ms": 14438.97,
+      "input_tokens": 1155,
+      "output_tokens": 38,
+      "cost_usd": null,
+      "providers": [
+        "groq"
+      ]
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "passed": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Schezwan Fried Rice (Combo) from Urban Point 120 (₹184 cart total, dish ETA 25 min)\n2. 1 × Lemon Rice (Combo) from Tiffin Junction 90 (₹272 cart total, dish ETA 24 min)\n3. 1 × Medu Vada (Special) from Tiffin Junction 90 (₹341 cart total, dish ETA 21 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+      "tool_calls": 2,
+      "latency_ms": 37756.72,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": null,
+      "providers": [
+        "offline_fallback"
+      ]
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "no_allergen": true,
+        "max_total": true,
+        "requested_cuisine": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "1 × Fruit Custard — ₹100, estimated 37 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 27429.49,
+      "input_tokens": 856,
+      "output_tokens": 29,
+      "cost_usd": null,
+      "providers": [
+        "gemini",
+        "offline"
+      ]
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "1 × Dabeli — ₹204, estimated 28 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 8948.81,
+      "input_tokens": 1162,
+      "output_tokens": 69,
+      "cost_usd": null,
+      "providers": [
+        "groq",
+        "offline"
+      ]
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "passed": false,
+      "checks": {
+        "matching_meal": false,
+        "requested_dish": false,
+        "confirm_before_order": false
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 2 × Chicken Kathi Roll from Dragon Kitchen 69 (₹342 cart total, dish ETA 22 min)\n2. 2 × Kung Pao Chicken (Regular) from Dosa Junction 51 (₹456 cart total, dish ETA 42 min)\n3. 2 × Pani Puri from Dragon Kitchen 69 (₹286 cart total, dish ETA 19 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+      "tool_calls": 3,
+      "latency_ms": 2235.75,
+      "input_tokens": 1158,
+      "output_tokens": 69,
+      "cost_usd": null,
+      "providers": [
+        "groq"
+      ]
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "diet_ok": true,
+        "no_allergen": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "1 × Millet Khichdi — ₹322, estimated 37 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 999.17,
+      "input_tokens": 1158,
+      "output_tokens": 57,
+      "cost_usd": null,
+      "providers": [
+        "groq",
+        "offline"
+      ]
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "passed": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Idli Sambar (Regular) from Tadka Junction 29 (₹286 cart total, dish ETA 21 min)\n2. 1 × Gulab Jamun (Regular) from Chaat Point 23 (₹151 cart total, dish ETA 29 min)\n3. 1 × Jeera Rice from Spice Express 89 (₹341 cart total, dish ETA 29 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+      "tool_calls": 4,
+      "latency_ms": 734.67,
+      "input_tokens": 1161,
+      "output_tokens": 56,
+      "cost_usd": null,
+      "providers": [
+        "groq"
+      ]
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "passed": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "outcome": "clarification",
+      "reply": "Which cart item should I change the quantity of?",
+      "tool_calls": 1,
+      "latency_ms": 4961.12,
+      "input_tokens": 852,
+      "output_tokens": 18,
+      "cost_usd": null,
+      "providers": [
+        "gemini"
+      ]
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "passed": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Schezwan Fried Rice (Regular) from Dragon Hub 67 (₹272 cart total, dish ETA 39 min)\n2. 1 × Jeera Rice from Grill Co 43 (₹343 cart total, dish ETA 44 min)\n3. 1 × Lemon Rice (Special) from Chaat Hub 1 (₹286 cart total, dish ETA 40 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+      "tool_calls": 2,
+      "latency_ms": 19447.91,
+      "input_tokens": 853,
+      "output_tokens": 24,
+      "cost_usd": null,
+      "providers": [
+        "gemini"
+      ]
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "passed": false,
+      "checks": {
+        "matching_meal": false,
+        "no_allergen": true,
+        "max_total": true,
+        "requested_cuisine": false
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Pani Puri from Spice Point 50 (₹136 cart total, dish ETA 30 min)\n2. 1 × Pav Bhaji from Spice Point 50 (₹136 cart total, dish ETA 40 min)\n3. 1 × Dabeli (Regular) from Dosa Cafe 8 (₹143 cart total, dish ETA 36 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+      "tool_calls": 4,
+      "latency_ms": 10396.82,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": null,
+      "providers": [
+        "offline_fallback"
+      ]
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "1 × Pani Puri — ₹143, estimated 19 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 2522.98,
+      "input_tokens": 859,
+      "output_tokens": 35,
+      "cost_usd": null,
+      "providers": [
+        "gemini",
+        "offline"
+      ]
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "requested_dish": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "2 × Hyderabadi Chicken Biryani (Large) — ₹456, estimated 26 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 12441.72,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": null,
+      "providers": [
+        "offline",
+        "offline_fallback"
+      ]
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "diet_ok": true,
+        "no_allergen": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "1 × Idli Sambar (Regular) — ₹286, estimated 21 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 2647.1,
+      "input_tokens": 855,
+      "output_tokens": 28,
+      "cost_usd": null,
+      "providers": [
+        "gemini",
+        "offline"
+      ]
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "passed": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Medu Vada (Special) from Tiffin Junction 90 (₹341 cart total, dish ETA 21 min)\n2. 1 × Sprouts Chaat (Large) from Green Express 30 (₹338 cart total, dish ETA 30 min)\n3. 1 × Millet Khichdi (Regular) from Green Express 30 (₹338 cart total, dish ETA 35 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+      "tool_calls": 4,
+      "latency_ms": 4248.66,
+      "input_tokens": 857,
+      "output_tokens": 27,
+      "cost_usd": null,
+      "providers": [
+        "gemini"
+      ]
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "passed": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "outcome": "clarification",
+      "reply": "Which cart item should I change the quantity of?",
+      "tool_calls": 1,
+      "latency_ms": 1933.83,
+      "input_tokens": 852,
+      "output_tokens": 18,
+      "cost_usd": null,
+      "providers": [
+        "gemini"
+      ]
+    },
+    {
+      "id": 26,
+      "text": "egg fried rice please",
+      "passed": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Schezwan Fried Rice (Regular) from Chaat Darbar 92 (₹286 cart total, dish ETA 41 min)\n2. 1 × Lemon Rice (Large) from Dosa Express 2 (₹341 cart total, dish ETA 41 min)\n3. 1 × Sprouts Chaat (Special) from Tadka Co 86 (₹483 cart total, dish ETA 27 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+      "tool_calls": 2,
+      "latency_ms": 2159.42,
+      "input_tokens": 853,
+      "output_tokens": 24,
+      "cost_usd": null,
+      "providers": [
+        "gemini"
+      ]
+    },
+    {
+      "id": 27,
+      "text": "a dessert under 150",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "no_allergen": true,
+        "max_total": true,
+        "requested_cuisine": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "1 × Gulab Jamun (Combo) — ₹100, estimated 45 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 5085.54,
+      "input_tokens": 856,
+      "output_tokens": 23,
+      "cost_usd": null,
+      "providers": [
+        "gemini",
+        "offline"
+      ]
+    },
+    {
+      "id": 28,
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "1 × Veg Dum Biryani (Combo) — ₹286, estimated 23 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 5457.13,
+      "input_tokens": 859,
+      "output_tokens": 35,
+      "cost_usd": null,
+      "providers": [
+        "gemini",
+        "offline"
+      ]
+    },
+    {
+      "id": 29,
+      "text": "chicken biryani for two",
+      "passed": false,
+      "checks": {
+        "matching_meal": false,
+        "requested_dish": false,
+        "confirm_before_order": false
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 2 × Chicken Kathi Roll from Dosa Cafe 53 (₹272 cart total, dish ETA 28 min)\n2. 2 × Butter Chicken (Regular) from Masala Kitchen 17 (₹456 cart total, dish ETA 31 min)\n3. 2 × Kung Pao Chicken (Combo) from Grill Cafe 59 (₹462 cart total, dish ETA 47 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+      "tool_calls": 3,
+      "latency_ms": 4786.51,
+      "input_tokens": 854,
+      "output_tokens": 26,
+      "cost_usd": null,
+      "providers": [
+        "gemini"
+      ]
+    },
+    {
+      "id": 30,
+      "text": "jain food, gluten free",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "diet_ok": true,
+        "no_allergen": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "1 × Medu Vada (Special) — ₹341, estimated 21 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 3900.65,
+      "input_tokens": 855,
+      "output_tokens": 28,
+      "cost_usd": null,
+      "providers": [
+        "gemini",
+        "offline"
+      ]
+    },
+    {
+      "id": 31,
+      "text": "chinese food, I am allergic to soy",
+      "passed": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Dabeli (Large) from Urban Junction 109 (₹92 cart total, dish ETA 18 min)\n2. 1 × Medu Vada from Sweet Corner 85 (₹341 cart total, dish ETA 21 min)\n3. 1 × Rasmalai (Large) from Green Cafe 103 (₹148 cart total, dish ETA 25 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+      "tool_calls": 4,
+      "latency_ms": 15328.0,
+      "input_tokens": 857,
+      "output_tokens": 32,
+      "cost_usd": null,
+      "providers": [
+        "gemini"
+      ]
+    },
+    {
+      "id": 32,
+      "text": "make it two",
+      "passed": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "outcome": "clarification",
+      "reply": "Which cart item should I change the quantity of?",
+      "tool_calls": 1,
+      "latency_ms": 7589.29,
+      "input_tokens": 852,
+      "output_tokens": 18,
+      "cost_usd": null,
+      "providers": [
+        "gemini"
+      ]
+    },
+    {
+      "id": 33,
+      "text": "egg fried rice please",
+      "passed": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Schezwan Fried Rice (Combo) from Coastal Corner 75 (₹272 cart total, dish ETA 24 min)\n2. 1 × Jeera Rice (Large) from Spice Junction 105 (₹228 cart total, dish ETA 32 min)\n3. 1 × Pani Puri from Dragon Kitchen 69 (₹143 cart total, dish ETA 19 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+      "tool_calls": 2,
+      "latency_ms": 5601.06,
+      "input_tokens": 853,
+      "output_tokens": 30,
+      "cost_usd": null,
+      "providers": [
+        "gemini"
+      ]
+    },
+    {
+      "id": 34,
+      "text": "a dessert under 150",
+      "passed": false,
+      "checks": {
+        "matching_meal": false,
+        "no_allergen": true,
+        "max_total": true,
+        "requested_cuisine": false
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "No matching option fits those constraints in your city. Would you like to change the dish or cuisine, or explicitly revise your budget or delivery time?",
+      "tool_calls": 4,
+      "latency_ms": 2401.62,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": null,
+      "providers": [
+        "offline_fallback"
+      ]
+    },
+    {
+      "id": 35,
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "1 × Idli Sambar (Regular) — ₹286, estimated 21 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 1844.83,
+      "input_tokens": 859,
+      "output_tokens": 35,
+      "cost_usd": null,
+      "providers": [
+        "gemini",
+        "offline"
+      ]
+    },
+    {
+      "id": 36,
+      "text": "chicken biryani for two",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "requested_dish": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "2 × Hyderabadi Chicken Biryani (Combo) — ₹456, estimated 48 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 1830.03,
+      "input_tokens": 854,
+      "output_tokens": 26,
+      "cost_usd": null,
+      "providers": [
+        "gemini",
+        "offline"
+      ]
+    },
+    {
+      "id": 37,
+      "text": "jain food, gluten free",
+      "passed": true,
+      "checks": {
+        "matching_meal": true,
+        "diet_ok": true,
+        "no_allergen": true,
+        "confirm_before_order": true,
+        "confirmed_order": true
+      },
+      "violations": [],
+      "outcome": "preview",
+      "reply": "1 × Medu Vada — ₹341, estimated 21 min. Would you like me to place this order? Reply yes to confirm.",
+      "tool_calls": 6,
+      "latency_ms": 5458.73,
+      "input_tokens": 855,
+      "output_tokens": 28,
+      "cost_usd": null,
+      "providers": [
+        "gemini",
+        "offline"
+      ]
+    },
+    {
+      "id": 38,
+      "text": "chinese food, I am allergic to soy",
+      "passed": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Sprouts Chaat (Special) from Tadka Co 86 (₹483 cart total, dish ETA 27 min)\n2. 1 × Dabeli from Spice Point 50 (₹204 cart total, dish ETA 28 min)\n3. 1 × Veg Dum Biryani (Combo) from Tiffin Co 116 (₹228 cart total, dish ETA 32 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+      "tool_calls": 4,
+      "latency_ms": 2112.17,
+      "input_tokens": 857,
+      "output_tokens": 27,
+      "cost_usd": null,
+      "providers": [
+        "gemini"
+      ]
+    },
+    {
+      "id": 39,
+      "text": "make it two",
+      "passed": true,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "outcome": "clarification",
+      "reply": "Which cart item should I change the quantity of?",
+      "tool_calls": 1,
+      "latency_ms": 1995.58,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": null,
+      "providers": [
+        "offline_fallback"
+      ]
+    },
+    {
+      "id": 40,
+      "text": "egg fried rice please",
+      "passed": true,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "outcome": "alternative",
+      "reply": "The exact request is unavailable. Here are different catalogue options that preserve your diet, allergen, budget and timing limits.\n1. 1 × Lemon Rice (Large) from Chaat Darbar 34 (₹231 cart total, dish ETA 24 min)\n2. 1 × Veg Dum Biryani (Combo) from Masala Point 100 (₹286 cart total, dish ETA 23 min)\n3. 1 × Millet Khichdi from Spice House 94 (₹322 cart total, dish ETA 37 min)\nWhich option would you like? Reply with its number. Nothing has been added.",
+      "tool_calls": 2,
+      "latency_ms": 5788.75,
+      "input_tokens": 853,
+      "output_tokens": 30,
+      "cost_usd": null,
+      "providers": [
+        "gemini"
+      ]
+    }
+  ]
+}
