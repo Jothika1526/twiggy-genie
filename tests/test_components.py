@@ -68,5 +68,18 @@ class ComponentTests(unittest.TestCase):
         nodes = set(AGENT_GRAPH.get_graph().nodes)
         self.assertTrue({'parse_intent', 'order_action', 'execute_tools'}.issubset(nodes))
 
+    def test_llm_multi_key_failover(self):
+        from twiggy.agent import llm_plan
+        tried=[]
+        def fake(url,**kwargs):
+            key=kwargs['headers'].get('Authorization','').replace('Bearer ','') or kwargs['headers'].get('x-goog-api-key','')
+            tried.append(key)
+            if key!='gem-2': return httpx.Response(429,request=httpx.Request('POST',url),json={'error':'rate limit'})
+            return httpx.Response(200,request=httpx.Request('POST',url),json={'candidates':[{'content':{'parts':[{'functionCall':{'name':'plan','args':{'action':'search','query':'paneer'}}}]}}],'usageMetadata':{'promptTokenCount':10,'candidatesTokenCount':5}})
+        with patch.dict(os.environ,{'AGENT_MODE':'llm','GROQ_API_KEYS':'groq-1, groq-2, groq-1','GROQ_API_KEY':'','GEMINI_API_KEYS':'gem-1,gem-2','GEMINI_API_KEY':''},clear=False),patch('twiggy.agent.httpx.post',side_effect=fake):
+            plan,usage,err=llm_plan('paneer')
+            self.assertEqual(plan.query,'paneer'); self.assertEqual(usage['provider'],'gemini'); self.assertIsNone(err)
+            self.assertEqual(tried,['groq-1','groq-2','gem-1','gem-2'])
+
 
 if __name__=='__main__': unittest.main(verbosity=2)

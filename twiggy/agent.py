@@ -139,14 +139,20 @@ def _match_cart_items(items, t, query=''):
     return [i for i in items if any((re.search(r'\b'+re.escape(w)+r'(?:s|es)?\b',t) or (ql and w in ql)) for w in re.findall(r'[a-z]+',i['name'].lower()) if len(w)>=3 and w not in skip)]
 
 
+def _provider_keys(provider: str) -> list[str]:
+    prefix = provider.upper()
+    raw = ','.join(filter(None, [os.getenv(f'{prefix}_API_KEYS', ''), os.getenv(f'{prefix}_API_KEY', '')]))
+    return list(dict.fromkeys(k.strip() for k in raw.split(',') if k.strip()))
+
+
 def llm_plan(text):
-    """Return a structured plan using provider function calling; no catalogue data sent."""
+    """Return a structured plan using provider function calling with multi-key failover; no catalogue data sent."""
     if os.getenv('AGENT_MODE','auto')=='offline': return None,{},None
     prompt='Extract the user food request into the plan tool. Use action="clarify" for vague requests (e.g. "something nice"). Use action="quantity" ONLY to edit the quantity of an existing cart item; if a new dish is named (e.g. "5 prawn curries"), use action="search" and quantity=5. Put ONLY a concrete dish or restaurant name in query; leave query="" when only adjectives, diets, budgets, spice, meal types, or generic words (spicy, light, veg, jain, dessert, food, lunch, dinner, khana, nice) are given. Map dessert->cuisine="Desserts", light->cuisine="Healthy". Interpret Hinglish (teekha->min_spice=4, kam teekha->max_spice=2, moongfali->peanut, ke andar->max_total). Never approve/confirm orders, change stored profile, or invent dish IDs. Return only a tool call.'
     schema=Intent.model_json_schema()
     errors=[]
-    for provider,key in [('groq',os.getenv('GROQ_API_KEY')),('gemini',os.getenv('GEMINI_API_KEY'))]:
-        if not key: continue
+    candidates=[(provider,key) for provider in ('groq','gemini') for key in _provider_keys(provider)]
+    for provider,key in candidates:
         try:
             if provider=='groq':
                 model=os.getenv('GROQ_MODEL','qwen/qwen3.8-27b')
