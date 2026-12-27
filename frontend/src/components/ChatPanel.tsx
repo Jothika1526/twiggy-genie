@@ -2,11 +2,20 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import heroCloche from '../assets/images/hero-cloche.jpg';
 import { ChatMessage, Profile } from '../types';
 
+interface SpeechRecognitionResultEvent {
+  results: ArrayLike<{ 0: { transcript: string } }>;
+}
+
+interface SpeechRecognitionErrorEvent {
+  error?: string;
+}
+
 interface SpeechRecognitionInstance {
   lang: string;
   interimResults?: boolean;
-  onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null;
-  onerror: (() => void) | null;
+  maxAlternatives?: number;
+  onresult: ((e: SpeechRecognitionResultEvent) => void) | null;
+  onerror: ((e: SpeechRecognitionErrorEvent) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
@@ -84,16 +93,47 @@ export function ChatPanel({
     const recognition = new Recognition();
     recognitionRef.current = recognition;
     recognition.lang = speechLang;
-    recognition.interimResults = false;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+    let gotTranscript = false;
+    let errorShown = false;
     recognition.onresult = (e) => {
-      setInput(e.results[0][0].transcript);
+      const transcript = Array.from(e.results)
+        .map((r) => r[0].transcript)
+        .join(' ')
+        .trim();
+      if (transcript) {
+        gotTranscript = true;
+        setInput(transcript);
+      }
     };
-    recognition.onerror = () => {
+    recognition.onerror = (e) => {
       setListening(false);
-      onSystemNote('Voice input unavailable (allow microphone permission or use HTTPS).');
+      errorShown = true;
+      const code = e?.error || '';
+      const messagesByCode: Record<string, string> = {
+        'not-allowed':
+          'Microphone permission denied. Click the lock/site icon in your browser address bar and allow Microphone.',
+        'service-not-allowed':
+          'Speech recognition is blocked by this browser. Try Google Chrome or Microsoft Edge.',
+        'audio-capture':
+          'No working microphone was detected. Check your Windows microphone input device.',
+        'no-speech': 'No speech was heard. Click the mic and speak clearly right away.',
+        network:
+          'Speech recognition could not reach the browser speech service (Brave/extensions/firewall often block it — try Chrome or Edge).',
+        'language-not-supported':
+          'Selected speech language is not supported by this browser. Try switching to English.',
+      };
+      onSystemNote(
+        messagesByCode[code] ||
+          `Voice input unavailable (${code || 'unknown error'}). Try Chrome or Edge with microphone allowed.`,
+      );
     };
     recognition.onend = () => {
       setListening(false);
+      if (!gotTranscript && !errorShown) {
+        onSystemNote('Voice stopped before any words were captured. Try speaking again.');
+      }
     };
     setListening(true);
     try {

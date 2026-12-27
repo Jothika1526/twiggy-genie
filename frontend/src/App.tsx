@@ -267,7 +267,7 @@ export function App() {
             setCart(event.cart);
             if (speakEnabled && 'speechSynthesis' in window) {
               const speech = new SpeechSynthesisUtterance(event.reply);
-              speech.lang = 'en-IN';
+              speech.lang = /[\u0900-\u097F]/.test(event.reply) ? 'hi-IN' : 'en-IN';
               window.speechSynthesis.speak(speech);
             }
             if (event.order) {
