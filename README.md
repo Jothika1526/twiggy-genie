@@ -10,7 +10,7 @@
 
 An MCP-enabled, simulated food-commerce service for India AI Open. Talk to Genie in the web app, or connect a remote MCP client and use the same eight tools. The repository contains the original 120 restaurants, 3,000 dishes, and 40 evaluation intents, with all IDs unchanged.
 
-**Verified locally & live on Render:** React + TypeScript (Vite) frontend, FastAPI backend, live Supabase PostgreSQL (`pg_advisory_xact_lock` atomic checkout), LangGraph `StateGraph` agent, official MCP Python SDK (`/mcp` verified live with all 8 tools + fake/replay confirmation blocks), 23/23 HTTP/MCP integration tests, 6/6 live Supabase PostgreSQL checks, 6/6 component tests, 9/9 adversarial security check groups, 34/40 strict original intents (offline & live LLM), 6/6 supplemental multi-turn recovery scenarios, and zero observed safety violations across all evaluations. The recovery report is a separate measure, not a change to the original score. See `DEMO_WALKTHROUGH.md` for the judging flow and `SUBMISSION_CHECKLIST.md` for the final handoff.
+**Verified locally & live on Render:** React + TypeScript (Vite) frontend, FastAPI backend, live Supabase PostgreSQL (`pg_advisory_xact_lock` atomic checkout), LangGraph `StateGraph` agent, official MCP Python SDK (`/mcp` verified live with all 8 tools + fake/replay confirmation blocks), 23/23 HTTP/MCP integration tests, 6/6 live Supabase PostgreSQL checks, 6/6 component tests, 9/9 adversarial security check groups, 34/40 strict original intents (offline & live LLM), 6/6 supplemental multi-turn recovery scenarios, and zero observed safety violations across all evaluations. The recovery report is a separate measure, not a change to the original score.
 
 ## Quick start (Windows PowerShell)
 
@@ -208,7 +208,7 @@ Latency varies by machine and provider. Failure analysis is in `evals/FAILURE_AN
 
 ## Deployment and submission
 
-See `DEPLOYMENT.md` for Docker, public HTTPS, MCP allowed hosts, persistent data, and GitHub publication. A public hosted endpoint and an actual newly created public repository are required at submission; neither was created from the restricted build workspace. You must use your own GitHub/hosting account, then verify the public endpoint with the Inspector or official SDK outside localhost. Do not claim deployment or live provider results until confirmed.
+Deployed publicly on **Render (Free Docker Web Service)** via `render.yaml` and `Dockerfile`, backed by **Supabase PostgreSQL**. Configure `DATABASE_URL`, `GROQ_API_KEYS` (or `GROQ_API_KEY`), `GEMINI_API_KEY`, `MCP_ALLOWED_HOSTS`, and `MCP_ALLOWED_ORIGINS` as private environment variables in Render. See the **Live Deployment** section at the top for the active URLs and `/mcp` endpoint.
 
 ## Structure
 
@@ -221,18 +221,15 @@ twiggy_genie/
   twiggy/security.py     bounded rate limiter, request body and security headers
   twiggy/recommendations.py  city weather / time suggestion integration
   frontend/              React + TypeScript (Vite) frontend served from dist/
-  web/                   static fallback UI (used if frontend/dist is absent)
   data/                  original JSON, CSV, intents, dataset README
   tests/test_system.py    actual HTTP + MCP client integration tests
   tests/test_components.py  limiter, weather and LLM response fixtures
   evals/                 runner, actual results, failure analysis
   README.md              this file
   ARCHITECTURE.md        design and safety invariants
-  DEPLOYMENT.md          local / Docker / public deployment
-  DEMO_WALKTHROUGH.md    judging demo and questions
-  SUBMISSION_CHECKLIST.md  verification and submission handoff
   .github/workflows/ci.yml  automatic safety/regression gate
   Dockerfile             deployment image
+  render.yaml            Render deployment blueprint
   docker-compose.yml     persistent SQLite volume
   .env.example           safe configuration template
   run.py                 entry point
