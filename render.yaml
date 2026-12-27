@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: docker
+    plan: free
+    branch: main
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEYS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: qwen/qwen3.8-27b
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: AGENT_MODE
+        value: auto
+      - key: ENABLE_EVAL_TOKENS
+        value: "true"
+      - key: ENABLE_WEATHER
+        value: "false"
+      - key: HOST
+        value: 0.0.0.0
+      - key: MCP_ALLOWED_HOSTS
+        sync: false
+      - key: MCP_ALLOWED_ORIGINS
+        sync: false
