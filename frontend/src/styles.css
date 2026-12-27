@@ -2140,7 +2140,8 @@ dialog select:focus {
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 126px);
+  height: calc(100vh - 126px);
+  min-height: 520px;
 }
 
 .chat-heading {
@@ -2969,7 +2970,8 @@ aside {
   }
 
   .chat {
-    min-height: 540px;
+    height: 75vh;
+    min-height: 520px;
   }
 
   aside {

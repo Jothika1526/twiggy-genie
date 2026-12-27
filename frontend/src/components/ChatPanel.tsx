@@ -51,7 +51,8 @@ export function ChatPanel({
   const [speechLang, setSpeechLang] = useState<'en-IN' | 'hi-IN'>('en-IN');
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
+  const prevCountRef = useRef(messages.length);
 
   const mealLabel = useMemo(() => {
     const hour = Number(
@@ -65,7 +66,14 @@ export function ChatPanel({
   }, []);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const box = messagesRef.current;
+    if (!box) return;
+    const isNewMessage = messages.length > prevCountRef.current;
+    prevCountRef.current = messages.length;
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+    if (isNewMessage || nearBottom) {
+      box.scrollTop = box.scrollHeight;
+    }
   }, [messages]);
 
   useEffect(() => () => recognitionRef.current?.stop(), []);
@@ -173,7 +181,7 @@ export function ChatPanel({
         </div>
       </div>
 
-      <div id="messages" className="messages" aria-live="polite">
+      <div id="messages" ref={messagesRef} className="messages" aria-live="polite">
         {messages.map((m) => (
           <div key={m.id} className="msg-group">
             {m.trace && (
@@ -287,7 +295,6 @@ export function ChatPanel({
             )}
           </div>
         ))}
-        <div ref={endRef} />
       </div>
 
       {showSuggestions && (
