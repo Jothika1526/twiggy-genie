@@ -653,7 +653,7 @@ CI and evaluation outputs expose success, violations, tool count, measured laten
 
 ## 14. Evaluation and traceability
 
-The benchmark exercises the supplied 40 requests against authenticated HTTP endpoints, using separate user profiles; positive cases include explicit confirmation and persisted-state checks. MCP protocol, schema, replay, concurrent checkout and isolation are tested separately with the official SDK. The current reported benchmark is **34/40 strict success, zero observed violations**, in both offline and provider mode. The six supplemental follow-up recovery conversations are separate and do not inflate the benchmark. See [README metrics](README.md#evaluation-and-verification), [eval artifacts](evals/) and [failure analysis](evals/FAILURE_ANALYSIS.md).
+The benchmark exercises the supplied 40 requests against authenticated HTTP endpoints, using separate user profiles; positive cases include explicit confirmation and persisted-state checks. MCP protocol, schema, replay, concurrent checkout and isolation are tested separately with the official SDK. The current reported benchmark is **34/40 strict exact-fulfillment success (34/34 feasible intents, 6/6 unsatisfiable dataset requests safely refused without hallucinating), zero observed violations**, in both offline and provider mode. The six supplemental follow-up recovery conversations complete 6/6 separately and do not inflate the strict benchmark. See [README metrics](README.md#evaluation-and-verification), [eval artifacts](evals/) and [failure analysis](evals/FAILURE_ANALYSIS.md).
 
 | Brief requirement | Implementation evidence |
 |---|---|

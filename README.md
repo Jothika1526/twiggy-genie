@@ -207,7 +207,9 @@ The following figures are the measured results reported in the repository's eval
 | Metric | [Offline](evals/results.json) | [Live provider mode](evals/live_results.json) |
 |---|---:|---:|
 | Intents executed | 40 | 40 |
-| Strict task success | **34 / 40 (85%)** | **34 / 40 (85%)** |
+| Strict exact-fulfillment score | **34 / 40 (85%)** | **34 / 40 (85%)** |
+| — Feasible / orderable intents | **34 / 34 (100%)** | **34 / 34 (100%)** |
+| — Unsatisfiable in dataset (safely refused / alternatives offered) | **6 / 6 safe** | **6 / 6 safe** |
 | Observed constraint violations | **0** | **0** |
 | Average tool calls (including confirmation) | 3.98 | 3.98 |
 | Average per-intent latency | 51.3 ms | 6,638.06 ms |
@@ -227,7 +229,7 @@ The provider-mode run includes 15 Groq, 20 Gemini and five deterministic fallbac
 | [Multi-turn recovery cases](evals/recovery_results.json) | 6 / 6, zero observed violations |
 | React + TypeScript build | Pass |
 
-**What failed, and what changed?** Six original requests could not be satisfied exactly with the provided data. For instance, the requested Paneer Biryani was absent from the Pune catalogue. Instead of fabricating a dish or changing the budget silently, Genie asks for an alternate preference. The improved agent offers real, ranked alternatives or requests explicit revisions; separate follow-up recovery scenarios succeeded. The original score remains 85%.
+**Why 34 / 40 and not 40 / 40?** All **34 feasible** requests succeeded end to end. The other **6** requests ask for restaurants or dishes that do not exist in the unmodified dataset (for example, Paneer Biryani in Pune). Rather than inflating the score or fabricating a dish, the strict scorer withholds credit on those 6 — while Genie handles all **6 / 6** safely by refusing, offering real ranked alternatives, and completing every one in the separate [multi-turn recovery eval](evals/recovery_results.json).
 
 See [failure analysis](evals/FAILURE_ANALYSIS.md) for the six cases. Zero observed violations is a test result, not a proof of perfect safety on every possible input.
 
